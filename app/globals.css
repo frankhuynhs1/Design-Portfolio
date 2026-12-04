@@ -438,6 +438,21 @@ h6 {
   100% { transform: scale(1); opacity: 1; }
 }
 
+/* Slow squash/stretch so each bubble's silhouette drifts between shapes */
+@keyframes bubble-morph-1 {
+  0%, 100% { transform: scale(1, 1) rotate(0deg) skew(0deg, 0deg); }
+  20% { transform: scale(1.08, 0.92) rotate(6deg) skew(3deg, -2deg); }
+  45% { transform: scale(0.9, 1.1) rotate(-4deg) skew(-4deg, 3deg); }
+  70% { transform: scale(1.05, 0.96) rotate(3deg) skew(2deg, 4deg); }
+}
+
+@keyframes bubble-morph-2 {
+  0%, 100% { transform: scale(1, 1) rotate(0deg) skew(0deg, 0deg); }
+  25% { transform: scale(0.92, 1.08) rotate(-5deg) skew(-3deg, 2deg); }
+  55% { transform: scale(1.1, 0.9) rotate(4deg) skew(4deg, -3deg); }
+  80% { transform: scale(0.97, 1.04) rotate(-2deg) skew(-2deg, -4deg); }
+}
+
 @keyframes bubble-breathe {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.06); }
@@ -452,4 +467,11 @@ h6 {
     0 4px 16px rgba(0,0,0,0.15),
     inset 0 1px 0 rgba(255,255,255,0.15),
     inset 0 -1px 0 rgba(255,255,255,0.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  img[style*="bubble-morph"] {
+    animation: none !important;
+    filter: none !important;
+  }
 }

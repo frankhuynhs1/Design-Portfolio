@@ -181,7 +181,7 @@ export default function Navbar() {
                   <a href="https://www.linkedin.com/in/huynhfranklin/" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-300 transition-colors">/in/huynhfranklin</a>
                 </div>
                 <p className="mt-3 text-base leading-relaxed text-zinc-400">
-                  6+ years shaping consumer experiences across e-commerce and retail with a focus on driving acquisition, activation, retention, and product growth across web and app.
+                  8 years shaping consumer experiences across e-commerce and retail with a focus on driving acquisition, activation, retention, and product growth across web and app.
                 </p>
               </div>
 
