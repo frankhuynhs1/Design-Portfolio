@@ -48,7 +48,7 @@ export default function About() {
   }
 
   return (
-    <div className="relative min-h-screen bg-[#191919] font-sans text-zinc-100">
+    <div className="relative min-h-screen bg-[#0a0a0a] font-sans text-zinc-100">
       <CustomCursor />
       <div
         className="pointer-events-none fixed inset-0 z-0 opacity-[0.03]"
@@ -188,7 +188,7 @@ export default function About() {
         </section>
       </main>
 
-      <footer className="relative z-10 -mt-2 border-t border-zinc-800 py-6 sm:-mt-2 sm:py-8">
+      <footer className="relative z-10 -mt-2 py-6 sm:-mt-2 sm:py-8">
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8 text-center">
           <p className="text-base sm:text-lg text-[#b3b3b3]">Like what you see?</p>
           <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#f5f5f5] sm:text-4xl md:text-5xl">

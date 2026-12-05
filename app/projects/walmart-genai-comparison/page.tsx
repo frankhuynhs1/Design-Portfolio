@@ -166,7 +166,7 @@ export default function WalmartGenAIComparison() {
   }, [paused]);
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-[#191919] font-sans text-zinc-100">
+    <div className="relative min-h-screen overflow-x-hidden bg-[#0a0a0a] font-sans text-zinc-100">
       <CustomCursor />
       <div
         className="pointer-events-none fixed inset-0 z-0 opacity-[0.03]"
@@ -465,8 +465,8 @@ export default function WalmartGenAIComparison() {
                 </svg>
               </button>
             )}
-            <div className="pointer-events-none absolute left-0 top-0 z-10 h-full w-16 bg-gradient-to-r from-[#191919] to-transparent" />
-            <div className="pointer-events-none absolute right-0 top-0 z-10 h-full w-16 bg-gradient-to-l from-[#191919] to-transparent" />
+            <div className="pointer-events-none absolute left-0 top-0 z-10 h-full w-16 bg-gradient-to-r from-[#0a0a0a] to-transparent" />
+            <div className="pointer-events-none absolute right-0 top-0 z-10 h-full w-16 bg-gradient-to-l from-[#0a0a0a] to-transparent" />
             <div
               ref={researchScrollRef}
               className="flex gap-4 overflow-x-auto px-5 py-4 sm:px-6 lg:px-8 scrollbar-hide"
@@ -582,7 +582,7 @@ export default function WalmartGenAIComparison() {
         </section>
       </main>
 
-      <footer className="relative z-10 -mt-2 border-t border-zinc-800 py-6 sm:-mt-2 sm:py-8">
+      <footer className="relative z-10 -mt-2 py-6 sm:-mt-2 sm:py-8">
         <div className="mx-auto max-w-4xl px-5 sm:px-6 lg:px-8 text-center">
           <p className="text-base sm:text-lg text-[#b3b3b3]">Like what you see?</p>
           <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#f5f5f5] sm:text-4xl md:text-5xl">

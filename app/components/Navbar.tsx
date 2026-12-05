@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback, type ReactNode } from "react"
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { launchComet } from "./comet";
 
 const HomeIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></svg>
@@ -13,6 +14,10 @@ const AboutIcon = () => (
 );
 const ResumeIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /><polyline points="10 9 9 9 8 9" /></svg>
+);
+
+const CometIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="17" cy="7" r="3" /><path d="M14.8 9.2 4 20" /><path d="M14.2 6.2 8 12.4" /><path d="M17.8 9.8 11.6 16" /></svg>
 );
 
 const navLinks: { href: string; label: string; modal?: boolean; icon: ReactNode }[] = [
@@ -82,7 +87,7 @@ export default function Navbar() {
           hidden ? "-translate-y-full" : "translate-y-0"
         }`}
       >
-        <div className={`transition-colors duration-300 ${scrolled ? "bg-[#191919]" : "bg-transparent"}`}>
+        <div className={`transition-colors duration-300 ${scrolled ? "bg-[#0a0a0a]" : "bg-transparent"}`}>
           <nav className={`mx-auto flex max-w-6xl items-center justify-center gap-6 px-5 transition-[padding] duration-300 sm:px-6 lg:px-8 ${
             scrolled ? "py-3 sm:py-4" : "py-8 sm:py-10"
           }`}>
@@ -135,13 +140,39 @@ export default function Navbar() {
               )
             )}
           </div>
-          <div className="hidden flex-1 sm:block" />
+          <div className="hidden flex-1 items-center justify-end sm:flex">
+            {pathname === "/" && (
+              <div className="group/comet relative">
+                <button
+                  onClick={(e) => {
+                    const btn = e.currentTarget;
+                    const r = btn.getBoundingClientRect();
+                    launchComet({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+                    // Kick back as the comet fires (restart the animation on every tap)
+                    btn.classList.remove("comet-recoil");
+                    void btn.offsetWidth;
+                    btn.classList.add("comet-recoil");
+                  }}
+                  aria-label="Send a comet"
+                  className="liquid-glass flex h-10 w-10 items-center justify-center rounded-full text-orange-300 drop-shadow-[0_0_6px_rgba(255,110,40,0.6)] transition-all duration-300 hover:scale-110 hover:text-red-500 hover:drop-shadow-[0_0_10px_rgba(239,68,68,0.95)] active:scale-90"
+                >
+                  <CometIcon />
+                </button>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-0 top-full mt-3 -translate-y-1 whitespace-nowrap rounded-full bg-zinc-800/80 px-3 py-1 text-xs font-medium text-zinc-300 opacity-0 backdrop-blur-sm transition-all duration-200 group-hover/comet:translate-y-0 group-hover/comet:opacity-100"
+                >
+                  Send a comet, or drag the sky
+                </span>
+              </div>
+            )}
+          </div>
         </nav>
         </div>
         <div
           className={`pointer-events-none h-16 transition-opacity duration-300 ${scrolled ? "opacity-100" : "opacity-0"}`}
           style={{
-            background: "linear-gradient(to bottom, #191919, transparent)",
+            background: "linear-gradient(to bottom, #0a0a0a, transparent)",
           }}
         />
       </header>

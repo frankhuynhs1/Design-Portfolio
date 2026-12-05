@@ -37,7 +37,7 @@
 }
 
 :root {
-  --background: #191919;
+  --background: #0a0a0a;
   --foreground: #fafafa;
   --font-product-sans: "Product Sans", system-ui, sans-serif;
   --font-anthropic-sans: "Anthropic Sans", "Product Sans", system-ui, sans-serif;
@@ -148,6 +148,22 @@ h6 {
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   animation: grid-highlight-sweep 2.8s ease-out forwards;
+}
+
+/* Cursor spotlight: the grid brightens around the cursor while it moves (same look as the load shimmer) */
+.grid-spotlight {
+  background-image:
+    linear-gradient(rgba(161,161,170,0.5) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(161,161,170,0.5) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(circle var(--spot-r) at var(--spot-x, -9999px) var(--spot-y, -9999px), #000 0%, rgba(0,0,0,0.6) 35%, rgba(0,0,0,0.2) 65%, transparent 100%);
+  mask-image: radial-gradient(circle var(--spot-r) at var(--spot-x, -9999px) var(--spot-y, -9999px), #000 0%, rgba(0,0,0,0.6) 35%, rgba(0,0,0,0.2) 65%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.9s ease-out;
+}
+.grid-spotlight.is-active {
+  opacity: 0.32;
+  transition-duration: 0.3s;
 }
 
 @keyframes droplet-fly {
@@ -438,21 +454,6 @@ h6 {
   100% { transform: scale(1); opacity: 1; }
 }
 
-/* Slow squash/stretch so each bubble's silhouette drifts between shapes */
-@keyframes bubble-morph-1 {
-  0%, 100% { transform: scale(1, 1) rotate(0deg) skew(0deg, 0deg); }
-  20% { transform: scale(1.08, 0.92) rotate(6deg) skew(3deg, -2deg); }
-  45% { transform: scale(0.9, 1.1) rotate(-4deg) skew(-4deg, 3deg); }
-  70% { transform: scale(1.05, 0.96) rotate(3deg) skew(2deg, 4deg); }
-}
-
-@keyframes bubble-morph-2 {
-  0%, 100% { transform: scale(1, 1) rotate(0deg) skew(0deg, 0deg); }
-  25% { transform: scale(0.92, 1.08) rotate(-5deg) skew(-3deg, 2deg); }
-  55% { transform: scale(1.1, 0.9) rotate(4deg) skew(4deg, -3deg); }
-  80% { transform: scale(0.97, 1.04) rotate(-2deg) skew(-2deg, -4deg); }
-}
-
 @keyframes bubble-breathe {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.06); }
@@ -469,9 +470,38 @@ h6 {
     inset 0 -1px 0 rgba(255,255,255,0.05);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  img[style*="bubble-morph"] {
-    animation: none !important;
-    filter: none !important;
-  }
+
+/* ---------- Night sky (see Starfield.tsx) ---------- */
+/* Faint deep-blue glow behind the stars; fades in with the hero */
+.starfield {
+  opacity: 0;
+  transition: opacity 1.6s cubic-bezier(0.4, 0, 0.2, 1);
+  background:
+    radial-gradient(ellipse 80% 60% at 70% 0%, rgba(40, 62, 130, 0.14), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 10% 100%, rgba(30, 45, 110, 0.08), transparent 70%);
+}
+.starfield.is-on {
+  opacity: 1;
+}
+
+/* Comet button kicks back when it fires */
+@keyframes comet-recoil {
+  0% { transform: scale(1); }
+  20% { transform: scale(0.82) translate(2px, -2px); }
+  55% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.comet-recoil {
+  animation: comet-recoil 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* The background grid, lit up around each comet as it passes (mask is set per frame from Starfield.tsx) */
+.comet-grid {
+  background-image:
+    linear-gradient(rgba(255,120,70,0.55) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,120,70,0.55) 1px, transparent 1px);
+  background-size: 28px 28px;
+  opacity: 0.4;
+  -webkit-mask-image: linear-gradient(transparent, transparent);
+  mask-image: linear-gradient(transparent, transparent);
 }

@@ -50,6 +50,8 @@ export interface ProjectCardProps {
   imageSrc?: string;
   videoSrc?: string;
   videoScale?: number;
+  /** Extra contrast for a video whose backdrop is dark gray rather than black, so it blends into the card. */
+  videoContrast?: number;
   videoFit?: "cover" | "contain";
   imageAlt?: string;
   tags?: string[];
@@ -64,6 +66,7 @@ export default function ProjectCard({
   imageSrc,
   videoSrc,
   videoScale,
+  videoContrast,
   videoFit = "cover",
   imageAlt = title,
   tags = [],
@@ -132,16 +135,17 @@ export default function ProjectCard({
           {videoSrc ? (
             <TransparentVideo
               src={videoSrc}
-              bgColor={[29, 29, 30]}
+              bgColor={[19, 19, 20]}
               threshold={30}
               className={`absolute inset-0 h-full w-full ${
                 videoFit === "contain"
                   ? "[&_video]:h-full [&_video]:w-full [&_video]:object-contain"
                   : "[&_video]:h-full [&_video]:w-full [&_video]:object-cover"
               }`}
-              canvasBg={videoFit === "contain" ? "rgb(29,29,30)" : undefined}
+              canvasBg={videoFit === "contain" ? "rgb(19,19,20)" : undefined}
               style={videoScale ? { transform: `scale(${videoScale})` } : undefined}
               playing={playing}
+              videoStyle={videoContrast ? { filter: `contrast(${videoContrast})` } : undefined}
             />
           ) : imageSrc ? (
             <Image

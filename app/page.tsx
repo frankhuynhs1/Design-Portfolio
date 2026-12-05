@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import Navbar from "./components/Navbar";
 import ProjectCard from "./components/ProjectCard";
 import HighlightsCarousel from "./components/HighlightsCarousel";
 import CustomCursor from "./components/CustomCursor";
+import GridSpotlight from "./components/GridSpotlight";
+import Starfield from "./components/Starfield";
 
 interface Droplet {
   id: number;
@@ -36,29 +38,6 @@ const popMessages = [
   "Satisfying~",
   "So fun!",
 ];
-
-function BubbleMorphFilters() {
-  // Slowly evolving noise displaces each bubble's pixels, so the outline
-  // drifts between organic blob shapes. Each bubble gets its own seed/timing.
-  const filters = [
-    { id: "bubble-morph-1", seed: 3, dur: "14s", values: "0.006 0.009;0.010 0.005;0.005 0.008;0.006 0.009" },
-    { id: "bubble-morph-2", seed: 11, dur: "17s", values: "0.008 0.005;0.005 0.010;0.009 0.007;0.008 0.005" },
-  ];
-  return (
-    <svg aria-hidden="true" width="0" height="0" style={{ position: "absolute" }}>
-      <defs>
-        {filters.map((f) => (
-          <filter key={f.id} id={f.id} x="-20%" y="-20%" width="140%" height="140%">
-            <feTurbulence type="fractalNoise" baseFrequency={f.values.split(";")[0]} numOctaves={2} seed={f.seed} result="noise">
-              <animate attributeName="baseFrequency" dur={f.dur} values={f.values} repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" />
-            </feTurbulence>
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale={38} xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        ))}
-      </defs>
-    </svg>
-  );
-}
 
 function BubblePopParticles({ x, y, onDone }: { x: number; y: number; onDone: () => void }) {
   const [droplets] = useState<Droplet[]>(() => {
@@ -187,6 +166,8 @@ const featuredProjects = [
       "↑ 12.8% re-engagement",
     ],
     videoSrc: "/highlights/comparison-walkthrough.mp4",
+    // This recording has a dark gray (not black) backdrop; a touch of contrast brings it down to the card colour
+    videoContrast: 1.045,
   },
   {
     title: "Stores & Services",
@@ -213,21 +194,6 @@ export default function Home() {
   const [phase, setPhase] = useState(-1);
   const [loadCount, setLoadCount] = useState(0);
   const [crumbling, setCrumbling] = useState(false);
-  const [bubble1Popped, setBubble1Popped] = useState(false);
-  const [bubble2Popped, setBubble2Popped] = useState(false);
-  const [bubblesInflated, setBubblesInflated] = useState(false);
-  const [bubblesInflating, setBubblesInflating] = useState(false);
-  const [bubble1Hovered, setBubble1Hovered] = useState(false);
-  const [bubble2Hovered, setBubble2Hovered] = useState(false);
-  const wander1Ref = useRef<HTMLDivElement>(null);
-  const wander2Ref = useRef<HTMLDivElement>(null);
-  const bubbleAreaRef = useRef<HTMLDivElement>(null);
-  const hover1Ref = useRef(false);
-  const hover2Ref = useRef(false);
-  const wobble1Ref = useRef<HTMLDivElement>(null);
-  const wobble2Ref = useRef<HTMLDivElement>(null);
-  const [bubbleHintBubble, setBubbleHintBubble] = useState<1 | 2 | null>(null);
-  const bubbleHintSeen = useRef(typeof window !== "undefined" && sessionStorage.getItem("bubbleHintSeen") === "1");
   const [copied, setCopied] = useState(false);
   const [hoveredHighlight, setHoveredHighlight] = useState<number | null>(null);
 
@@ -299,75 +265,6 @@ export default function Home() {
     setPopEffects((prev) => prev.filter((p) => p.id !== id));
   }, []);
 
-  const [bubble1Offset, setBubble1Offset] = useState({ x: 0, y: 0 });
-  const [bubble2Offset, setBubble2Offset] = useState({ x: 0, y: 0 });
-  const [bubble1Returning, setBubble1Returning] = useState(false);
-  const [bubble2Returning, setBubble2Returning] = useState(false);
-  const drag1 = useRef<{ startX: number; startY: number; startOx: number; startOy: number; moved: boolean } | null>(null);
-  const drag2 = useRef<{ startX: number; startY: number; startOx: number; startOy: number; moved: boolean } | null>(null);
-  const lastDragPop = useRef(0);
-
-  const handleBubbleDown = useCallback((e: React.MouseEvent, bubble: 1 | 2) => {
-    e.preventDefault();
-    const offset = bubble === 1 ? bubble1Offset : bubble2Offset;
-    const dragRef = bubble === 1 ? drag1 : drag2;
-    const setReturning = bubble === 1 ? setBubble1Returning : setBubble2Returning;
-    const setOffset = bubble === 1 ? setBubble1Offset : setBubble2Offset;
-    const setPopped = bubble === 1 ? setBubble1Popped : setBubble2Popped;
-
-    setReturning(false);
-    dragRef.current = { startX: e.clientX, startY: e.clientY, startOx: offset.x, startOy: offset.y, moved: false };
-
-    const onMove = (ev: MouseEvent) => {
-      if (!dragRef.current) return;
-      const dx = ev.clientX - dragRef.current.startX;
-      const dy = ev.clientY - dragRef.current.startY;
-      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragRef.current.moved = true;
-      setOffset({ x: dragRef.current.startOx + dx, y: dragRef.current.startOy + dy });
-    };
-
-    const onUp = (ev: MouseEvent) => {
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
-      if (dragRef.current?.moved) {
-        lastDragPop.current = Date.now();
-        const id = Date.now();
-        setPopEffects((prev) => [...prev, { id, x: ev.clientX, y: ev.clientY }]);
-        playPopSound();
-        bubbleHintSeen.current = true;
-        setBubbleHintBubble(null);
-        sessionStorage.setItem("bubbleHintSeen", "1");
-        setPopped(true);
-        setOffset({ x: 0, y: 0 });
-        setTimeout(() => {
-          setPopped(false);
-          setReturning(false);
-        }, 1500);
-      }
-      dragRef.current = null;
-    };
-
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
-  }, [bubble1Offset, bubble2Offset]);
-
-  const handleBubbleClick = useCallback((e: React.MouseEvent, bubble: 1 | 2) => {
-    if (Date.now() - lastDragPop.current < 100) return;
-    const dragRef = bubble === 1 ? drag1 : drag2;
-    if (dragRef.current?.moved) return;
-    spawnPop(e);
-    bubbleHintSeen.current = true;
-    setBubbleHintBubble(null);
-    sessionStorage.setItem("bubbleHintSeen", "1");
-    if (bubble === 1) {
-      setBubble1Popped(true);
-      setTimeout(() => setBubble1Popped(false), 1500);
-    } else {
-      setBubble2Popped(true);
-      setTimeout(() => setBubble2Popped(false), 1500);
-    }
-  }, [spawnPop]);
-
   useEffect(() => {
     const played = sessionStorage.getItem("introPlayed");
     const reloadFlag = sessionStorage.getItem("homeReload");
@@ -376,8 +273,6 @@ export default function Home() {
       sessionStorage.removeItem("homeReload");
     } else if (played) {
       setPhase(3);
-      setTimeout(() => setBubblesInflating(true), 300);
-      setTimeout(() => { setBubblesInflated(true); setBubblesInflating(false); }, 2000);
       return;
     }
     setPhase(0);
@@ -393,57 +288,10 @@ export default function Home() {
     requestAnimationFrame(tick);
     const tCrumble = setTimeout(() => setCrumbling(true), 1300);
     const t1 = setTimeout(() => setPhase(1), 1900);
-    const t2 = setTimeout(() => { setPhase(2); setTimeout(() => setBubblesInflating(true), 200); setTimeout(() => { setBubblesInflated(true); setBubblesInflating(false); }, 1900); }, 2700);
+    const t2 = setTimeout(() => setPhase(2), 2700);
     const t3 = setTimeout(() => { setPhase(3); sessionStorage.setItem("introPlayed", "1"); }, 3300);
     return () => { clearTimeout(tCrumble); clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, []);
-
-  // Free-floating drift: each bubble wanders across the hero (behind the text)
-  // along a smooth, non-repeating path made from layered sine waves.
-  useEffect(() => {
-    if (!bubblesInflated) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    // Ranges are fractions of the hero's width/height, relative to each bubble's home spot.
-    const configs = [
-      { el: wander1Ref, hover: hover1Ref, x: [-0.75, 0.0], y: [-0.05, 0.55], fx: [0.11, 0.23], fy: [0.13, 0.31], p: [0, 1.7, 0.6, 2.9] },
-      { el: wander2Ref, hover: hover2Ref, x: [-0.6, 0.15], y: [-0.6, 0.05], fx: [0.09, 0.27], fy: [0.15, 0.21], p: [3.1, 0.4, 1.9, 5.2] },
-    ];
-    const state = configs.map(() => ({ t: 0, speed: 1 }));
-    const start = performance.now();
-    let last = start;
-    let raf = 0;
-
-    const tick = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.05);
-      last = now;
-      const area = bubbleAreaRef.current?.getBoundingClientRect();
-      const W = area?.width ?? 0;
-      const H = area?.height ?? 0;
-      // Ease the drift in so bubbles start from where they inflated
-      const ramp = Math.min((now - start) / 4000, 1);
-      const amp = ramp * ramp * (3 - 2 * ramp);
-
-      configs.forEach((c, i) => {
-        const st = state[i];
-        // Slow down while hovered so the bubble is easy to catch
-        const target = c.hover.current ? 0.15 : 1;
-        st.speed += (target - st.speed) * Math.min(dt * 3, 1);
-        st.t += dt * st.speed;
-        const t = st.t;
-        const nx = 0.6 * Math.sin(t * c.fx[0] + c.p[0]) + 0.4 * Math.sin(t * c.fx[1] + c.p[1]);
-        const ny = 0.6 * Math.sin(t * c.fy[0] + c.p[2]) + 0.4 * Math.sin(t * c.fy[1] + c.p[3]);
-        const mid = (r: number[]) => (r[0] + r[1]) / 2;
-        const half = (r: number[]) => (r[1] - r[0]) / 2;
-        const x = amp * (mid(c.x) + nx * half(c.x)) * W;
-        const y = amp * (mid(c.y) + ny * half(c.y)) * H;
-        if (c.el.current) c.el.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      });
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [bubblesInflated]);
 
   useEffect(() => {
     function onBeforeUnload() {
@@ -454,16 +302,15 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-[#191919] font-sans text-zinc-100">
+    <div className="relative min-h-screen bg-[#0a0a0a] font-sans text-zinc-100">
       <CustomCursor />
-      <BubbleMorphFilters />
       {popEffects.map((p) => (
         <BubblePopParticles key={p.id} x={p.x} y={p.y} onDone={() => removePop(p.id)} />
       ))}
       {/* Intro splash */}
       {phase >= 0 && phase < 3 && (
         <div
-          className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#191919] transition-all duration-700 ${
+          className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0a0a0a] transition-all duration-700 ${
             phase >= 1 ? "opacity-0 pointer-events-none" : "opacity-100"
           }`}
         >
@@ -514,6 +361,8 @@ export default function Home() {
           }}
         />
       )}
+      <Starfield visible={phase === -1 || phase >= 2} />
+      <GridSpotlight />
       <div className={`transition-all duration-700 ${phase === -1 || phase >= 1 ? "opacity-100" : "opacity-0"}`}>
         <Navbar />
       </div>
@@ -521,89 +370,7 @@ export default function Home() {
       <main className="relative z-10 mx-auto max-w-6xl px-5 pt-40 sm:px-6 sm:pt-48 lg:px-8">
         {/* Hero Section */}
         <section className={`relative pt-12 pb-16 sm:pt-16 sm:pb-20 md:pt-20 md:pb-24 transition-all duration-700 ${phase === -1 || phase >= 2 ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
-          <div ref={bubbleAreaRef} className="absolute inset-0 hidden overflow-visible sm:block">
-            <div ref={wander1Ref} className="pointer-events-none absolute inset-0 will-change-transform">
-            <div
-              className={`pointer-events-auto select-none absolute -top-4 right-[-120px] w-[180px] cursor-grab active:cursor-grabbing md:right-[-100px] md:w-[220px] lg:right-[-80px] lg:w-[250px] ${
-                bubble1Popped ? "scale-0 opacity-0 transition-[opacity,scale] duration-300" : !bubblesInflated && !bubblesInflating ? "scale-0 opacity-0" : "opacity-100 transition-[opacity,scale] duration-300"
-              } ${bubble1Returning ? "transition-[transform,opacity] duration-[600ms] ease-out" : ""}`}
-              style={{
-                animation: bubblesInflating && !bubble1Popped
-                  ? "bubble-inflate 1.2s ease-out forwards"
-                  : bubble1Popped || drag1.current || bubble1Offset.x !== 0 || bubble1Offset.y !== 0
-                    ? "none"
-                    : "bubble-float-1 8s ease-in-out infinite",
-                transform: `translate(${bubble1Offset.x}px, ${bubble1Offset.y}px)`,
-                ...(bubble1Returning ? { transition: "transform 600ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 300ms, scale 300ms" } : {}),
-              }}
-              onMouseDown={(e) => handleBubbleDown(e, 1)}
-              onClick={(e) => handleBubbleClick(e, 1)}
-              onMouseEnter={() => { hover1Ref.current = true; setBubble1Hovered(true); if (wobble1Ref.current) { wobble1Ref.current.style.animation = 'none'; wobble1Ref.current.offsetHeight; wobble1Ref.current.style.animation = ''; } if (!bubbleHintSeen.current) setBubbleHintBubble(1); }}
-              onMouseLeave={() => { hover1Ref.current = false; setBubble1Hovered(false); setBubbleHintBubble(null); }}
-            >
-              <div style={{ animation: bubble1Popped || bubble1Hovered ? "none" : "bubble-breathe 4s ease-in-out infinite" }}>
-                <div ref={wobble1Ref} style={{ animation: bubble1Hovered ? "bubble-wobble 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97)" : "none" }}>
-                  <Image
-                    src="/bubble1.png"
-                    alt=""
-                    width={600}
-                    height={669}
-                    className="w-full select-none pointer-events-none"
-                    style={{ filter: "url(#bubble-morph-1)", animation: "bubble-morph-1 18s ease-in-out infinite" }}
-                    draggable={false}
-                    quality={90}
-                  />
-                </div>
-              </div>
-              {bubbleHintBubble === 1 && !bubble1Popped && (
-                <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-zinc-800/80 px-3 py-1 text-xs font-medium text-zinc-300 backdrop-blur-sm animate-[fadeIn_0.3s_ease-out]">
-                  Pop me!
-                </span>
-              )}
-            </div>
-            </div>
-            <div ref={wander2Ref} className="pointer-events-none absolute inset-0 will-change-transform">
-            <div
-              className={`pointer-events-auto select-none absolute bottom-12 right-[120px] w-[180px] cursor-grab active:cursor-grabbing md:right-[160px] md:w-[220px] lg:right-[200px] lg:w-[250px] ${
-                bubble2Popped ? "scale-0 opacity-0 transition-[opacity,scale] duration-300" : !bubblesInflated && !bubblesInflating ? "scale-0 opacity-0" : "opacity-100 transition-[opacity,scale] duration-300"
-              } ${bubble2Returning ? "transition-[transform,opacity] duration-[600ms] ease-out" : ""}`}
-              style={{
-                animation: bubblesInflating && !bubble2Popped
-                  ? "bubble-inflate 1.2s ease-out forwards"
-                  : bubble2Popped || drag2.current || bubble2Offset.x !== 0 || bubble2Offset.y !== 0
-                    ? "none"
-                    : "bubble-float-2 10s ease-in-out infinite",
-                transform: `translate(${bubble2Offset.x}px, ${bubble2Offset.y}px)`,
-                ...(bubble2Returning ? { transition: "transform 600ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 300ms, scale 300ms" } : {}),
-              }}
-              onMouseDown={(e) => handleBubbleDown(e, 2)}
-              onClick={(e) => handleBubbleClick(e, 2)}
-              onMouseEnter={() => { hover2Ref.current = true; setBubble2Hovered(true); if (wobble2Ref.current) { wobble2Ref.current.style.animation = 'none'; wobble2Ref.current.offsetHeight; wobble2Ref.current.style.animation = ''; } if (!bubbleHintSeen.current) setBubbleHintBubble(2); }}
-              onMouseLeave={() => { hover2Ref.current = false; setBubble2Hovered(false); setBubbleHintBubble(null); }}
-            >
-              <div style={{ animation: bubble2Popped || bubble2Hovered ? "none" : "bubble-breathe 4.5s ease-in-out infinite" }}>
-                <div ref={wobble2Ref} style={{ animation: bubble2Hovered ? "bubble-wobble 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97)" : "none" }}>
-                  <Image
-                    src="/bubble2.png"
-                    alt=""
-                    width={675}
-                    draggable={false}
-                    height={579}
-                    className="w-full select-none pointer-events-none"
-                    style={{ filter: "url(#bubble-morph-2)", animation: "bubble-morph-2 22s ease-in-out infinite" }}
-                    quality={90}
-                  />
-                </div>
-              </div>
-              {bubbleHintBubble === 2 && !bubble2Popped && (
-                <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-zinc-800/80 px-3 py-1 text-xs font-medium text-zinc-300 backdrop-blur-sm animate-[fadeIn_0.3s_ease-out]">
-                  Pop me!
-                </span>
-              )}
-            </div>
-            </div>
-          </div>
-          <div className="relative max-w-xl">
+          <div className="relative max-w-xl lg:max-w-2xl">
             <p className="text-base sm:text-lg text-[#b3b3b3]">
               Product Designer
             </p>
@@ -623,7 +390,7 @@ export default function Home() {
             </h1>
             {/* Design stack — hidden for now */}
             {/* <ToolkitCycler /> */}
-            <p className="mt-4 max-w-xl text-base sm:text-lg leading-7 text-[#f5f5f5]">
+            <p className="mt-4 max-w-xl lg:max-w-2xl text-base sm:text-lg leading-7 text-[#f5f5f5]">
               8 years shaping consumer experiences across e-commerce/retail with a focus on driving product growth (acquisition, retention, engagement).
             </p>
             <button
@@ -889,6 +656,7 @@ export default function Home() {
                   metrics={project.metrics}
                   videoSrc={(project as any).videoSrc}
                   imageSrc={(project as any).imageSrc}
+                  videoContrast={"videoContrast" in project ? project.videoContrast : undefined}
                   variant="featured"
                 />
               </div>
@@ -897,7 +665,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="relative z-10 -mt-2 border-t border-zinc-800 py-6 sm:-mt-2 sm:py-8">
+      <footer className="relative z-10 -mt-2 py-6 sm:-mt-2 sm:py-8">
         <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8 text-center">
           <p className="text-base sm:text-lg text-[#b3b3b3]">Like what you see?</p>
           <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#f5f5f5] sm:text-4xl md:text-5xl">

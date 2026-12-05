@@ -10,6 +10,8 @@ interface TransparentVideoProps {
   className?: string;
   canvasBg?: string;
   style?: React.CSSProperties;
+  /** Styles for the <video> element itself (e.g. a filter), leaving the backdrop colour untouched. */
+  videoStyle?: React.CSSProperties;
 }
 
 export default function TransparentVideo({
@@ -18,6 +20,7 @@ export default function TransparentVideo({
   className,
   canvasBg,
   style,
+  videoStyle,
   playing,
 }: TransparentVideoProps & { playing?: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -100,7 +103,7 @@ export default function TransparentVideo({
           playsInline
           preload="metadata"
           className="rounded-xl"
-          style={{ mixBlendMode: "lighten" }}
+          style={{ ...videoStyle, mixBlendMode: "lighten" }}
         />
       )}
     </div>
