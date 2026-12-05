@@ -18,7 +18,11 @@ const COMET_SPEED = [700, 950]; // px/s
 const COMET_TAIL = 0.6; // tail length, in seconds of travel
 const COMET_LIGHT = 300; // radius of the light it casts on the page, px
 /** How hard comets curve, in radians of turn per second (either direction, picked at random). */
-const COMET_CURVE = [1.1, 1.6];
+const COMET_CURVE = [0.6, 0.95];
+/** The most a comet ever turns in total; the bend eases off toward this, then it flies straight. */
+const MAX_ARC = (70 * Math.PI) / 180;
+/** Safety net: retire any comet still flying after this many seconds. */
+const COMET_MAX_AGE = 7;
 /** A new button comet's heading differs from the last one's by at least this much. */
 const MIN_TURN = (30 * Math.PI) / 180;
 /** Slingshot: how far you drag before it counts as aiming, the pull for full power, and flung comet speeds. */
@@ -42,7 +46,7 @@ type Star = {
 };
 type Shooter = { x: number; y: number; vx: number; vy: number; life: number; max: number };
 type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number; heat: number };
-type Comet = { x: number; y: number; vx: number; vy: number; turn: number; age: number; done: boolean; trail: { x: number; y: number; t: number }[] };
+type Comet = { x: number; y: number; vx: number; vy: number; turn: number; turned: number; age: number; done: boolean; trail: { x: number; y: number; t: number }[] };
 type Sling = { ax: number; ay: number; px: number; py: number; aiming: boolean };
 
 // Mostly white, some pale blue, the odd warm star (like the reference night sky)
@@ -55,7 +59,14 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
  * Fiery comets light up the stars and grid as they pass: the navbar button fires one out of itself,
  * and pressing on empty sky and pulling back slingshots one wherever you aim.
  */
-export default function Starfield({ visible }: { visible: boolean }) {
+/** How bright the stars are in subtle mode, compared with the home page. */
+const SUBTLE_BRIGHTNESS = 0.65;
+
+/**
+ * `visible` lets a page hold the sky back (the home page waits for its intro); it fades in either way.
+ * `subtle` is for content pages: dimmer stars and no ambient shooting stars, so the sky stays out of the way.
+ */
+export default function Starfield({ visible = true, subtle = false }: { visible?: boolean; subtle?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
@@ -65,6 +76,7 @@ export default function Starfield({ visible }: { visible: boolean }) {
     const ctx = canvas?.getContext("2d");
     if (!canvas || !grid || !ctx) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const brightness = subtle ? SUBTLE_BRIGHTNESS : 1;
 
     let w = 0;
     let h = 0;
@@ -105,7 +117,7 @@ export default function Starfield({ visible }: { visible: boolean }) {
     };
 
     const spawnComet = (x: number, y: number, heading: number, speed: number, turn: number) => {
-      comets.push({ x, y, vx: Math.cos(heading) * speed, vy: Math.sin(heading) * speed, turn, age: 0, done: false, trail: [] });
+      comets.push({ x, y, vx: Math.cos(heading) * speed, vy: Math.sin(heading) * speed, turn, turned: 0, age: 0, done: false, trail: [] });
       if (!raf) start();
     };
 
@@ -141,7 +153,8 @@ export default function Starfield({ visible }: { visible: boolean }) {
       // Curve left or right; start angled the other way so the arc sweeps through the aim point
       // (for a circular arc, the start angle is offset by half the turn made on the way there)
       const turn = rand(COMET_CURVE[0], COMET_CURVE[1]) * (Math.random() < 0.5 ? -1 : 1);
-      spawnComet(x, y, heading - (turn * (aimDist / speed)) / 2, speed, turn);
+      const arcToAim = Math.sign(turn) * Math.min(Math.abs(turn) * (aimDist / speed), MAX_ARC * 0.7);
+      spawnComet(x, y, heading - arcToAim / 2, speed, turn);
       burst(x, y, 26, 260);
     };
 
@@ -215,7 +228,7 @@ export default function Starfield({ visible }: { visible: boolean }) {
           const d = Math.hypot(s.x - c.x, s.y - c.y);
           if (d < COMET_LIGHT) boost = Math.max(boost, 1 - d / COMET_LIGHT);
         }
-        const a = Math.min(1, s.alpha * tw + boost * 0.8);
+        const a = Math.min(1, s.alpha * tw * brightness + boost * 0.8);
         const r = s.r * (1 + boost * 0.8);
 
         if (r > 1.1) {
@@ -236,7 +249,7 @@ export default function Starfield({ visible }: { visible: boolean }) {
       if (reduceMotion) return;
 
       // Ambient shooting stars: long, thin streaks that cross a good part of the page
-      nextShot -= dt;
+      if (!subtle) nextShot -= dt;
       if (nextShot <= 0) {
         nextShot = SHOOTING_EVERY * rand(0.5, 1.5);
         const angle = (rand(145, 170) * Math.PI) / 180; // down and to the left
@@ -276,7 +289,9 @@ export default function Starfield({ visible }: { visible: boolean }) {
         if (c.done) continue;
         c.age += dt;
         // Steer along the arc: rotate the velocity a little each frame
-        const rot = c.turn * dt;
+        // The bend fades out as the total turn nears MAX_ARC, so every arc straightens out and leaves the screen
+        const rot = c.turn * dt * Math.max(0, 1 - Math.abs(c.turned) / MAX_ARC);
+        c.turned += rot;
         const cos = Math.cos(rot);
         const sin = Math.sin(rot);
         [c.vx, c.vy] = [c.vx * cos - c.vy * sin, c.vx * sin + c.vy * cos];
@@ -295,7 +310,7 @@ export default function Starfield({ visible }: { visible: boolean }) {
         const ty = c.y + (ey / el) * tailLen;
         // Retire once the whole tail has left the screen
         const off = (x: number, y: number) => x < -80 || x > w + 80 || y < -80 || y > h + 80;
-        if (c.age > 0.3 && off(c.x, c.y) && off(end.x, end.y)) {
+        if ((c.age > 0.3 && off(c.x, c.y) && off(end.x, end.y)) || c.age > COMET_MAX_AGE) {
           c.done = true;
           continue;
         }
@@ -471,7 +486,7 @@ export default function Starfield({ visible }: { visible: boolean }) {
       endSling(false);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [subtle]);
 
   return (
     <div aria-hidden="true" className={`starfield pointer-events-none fixed inset-0 z-0 ${visible ? "is-on" : ""}`}>

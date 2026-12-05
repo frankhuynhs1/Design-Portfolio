@@ -5,6 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import Navbar from "../../components/Navbar";
 import CustomCursor from "../../components/CustomCursor";
+import Starfield from "../../components/Starfield";
+import GridSpotlight from "../../components/GridSpotlight";
 import ProjectCard from "../../components/ProjectCard";
 
 const metrics = [
@@ -74,6 +76,8 @@ export default function NordstromStoresServices() {
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-[#0a0a0a] font-sans text-zinc-100">
       <CustomCursor />
+      <Starfield subtle />
+      <GridSpotlight />
       <Navbar />
 
       <main className="relative z-10 mx-auto max-w-4xl px-5 sm:px-6 lg:px-8">

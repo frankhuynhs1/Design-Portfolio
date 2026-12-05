@@ -482,6 +482,10 @@ h6 {
 }
 .starfield.is-on {
   opacity: 1;
+  animation: starfield-in 1.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes starfield-in {
+  from { opacity: 0; }
 }
 
 /* Comet button kicks back when it fires */

@@ -202,40 +202,40 @@ export default function Navbar() {
             <div className="flex-1 overflow-y-auto px-5 pb-8 pt-16 sm:px-8 sm:pt-2 sm:pb-10">
               {/* Header */}
               <div className="border-b border-zinc-700/50 pb-5">
-                <h2 className="text-2xl font-bold text-[#f5f5f5] sm:text-3xl">Franklin Huynh</h2>
-                <p className="mt-1 text-base text-zinc-400">Product Designer</p>
-                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-zinc-500">
-                  <a href="https://www.franklinhuynh.com" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-300 transition-colors">
+                <h2 className="text-2xl font-bold text-white sm:text-3xl">Franklin Huynh</h2>
+                <p className="mt-1 text-base text-white">Product Designer</p>
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white">
+                  <a href="https://www.franklinhuynh.com" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline transition-colors">
                     franklinhuynh.com
                   </a>
-                  <a href="mailto:frankhuynhs@gmail.com" className="hover:text-zinc-300 transition-colors">frankhuynhs@gmail.com</a>
-                  <a href="https://www.linkedin.com/in/huynhfranklin/" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-300 transition-colors">/in/huynhfranklin</a>
+                  <a href="mailto:frankhuynhs@gmail.com" className="underline-offset-2 hover:underline transition-colors">frankhuynhs@gmail.com</a>
+                  <a href="https://www.linkedin.com/in/huynhfranklin/" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline transition-colors">/in/huynhfranklin</a>
                 </div>
-                <p className="mt-3 text-base leading-relaxed text-zinc-400">
+                <p className="mt-3 text-base leading-relaxed text-white">
                   8 years shaping consumer experiences across e-commerce and retail with a focus on driving acquisition, activation, retention, and product growth across web and app.
                 </p>
               </div>
 
               {/* Work Experience */}
               <div className="mt-5">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-500">Work Experience</h3>
+                <h3 className="text-sm font-bold uppercase tracking-wider text-white">Work Experience</h3>
 
                 <div className="mt-4 space-y-5">
                   <div>
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className="text-base font-bold text-[#f5f5f5]">Chewy</p>
-                      <span className="shrink-0 text-sm text-zinc-500">Jan 2025 – Present</span>
+                      <p className="text-base font-bold text-white">Chewy</p>
+                      <span className="shrink-0 text-sm text-white">Jan 2025 – Present</span>
                     </div>
                     <div className="mt-3">
                       <div className="flex items-center gap-4">
                         <div className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-zinc-500" />
                         <div className="flex flex-1 flex-wrap items-baseline justify-between gap-2">
-                          <p className="text-sm font-medium text-zinc-400">Senior Product Designer, Storefront Pharmacy</p>
-                          <span className="shrink-0 text-xs text-zinc-600">Apr 2026 – Present</span>
+                          <p className="text-sm font-medium text-white">Senior Product Designer, Storefront Pharmacy</p>
+                          <span className="shrink-0 text-xs text-white">Apr 2026 – Present</span>
                         </div>
                       </div>
                       <div className="ml-[4.5px] border-l border-zinc-700 py-2 pl-[19.5px]">
-                        <ul className="list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-zinc-500">
+                        <ul className="list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-zinc-400">
                           <li>
                             Leading strategy and execution of experiences that shape how customers discover, evaluate, and commit to prescription and vet diet subscriptions while evolving the promotional systems that drive activation, retention, and long-term value. Key surfaces include: home, browse, PDP, cart, checkout, post-order, pet portal, and lifecycle touch-points (email, push, in-app).
                           </li>
@@ -244,11 +244,11 @@ export default function Navbar() {
                       <div className="flex items-center gap-4">
                         <div className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-zinc-500" />
                         <div className="flex flex-1 flex-wrap items-baseline justify-between gap-2">
-                          <p className="text-sm font-medium text-zinc-400">Product Designer, Chewy Vet Care</p>
-                          <span className="shrink-0 text-xs text-zinc-600">Jan 2025 – Mar 2026</span>
+                          <p className="text-sm font-medium text-white">Product Designer, Chewy Vet Care</p>
+                          <span className="shrink-0 text-xs text-white">Jan 2025 – Mar 2026</span>
                         </div>
                       </div>
-                      <ul className="mt-1.5 list-disc space-y-1.5 pl-[40px] text-sm leading-relaxed text-zinc-500">
+                      <ul className="mt-1.5 list-disc space-y-1.5 pl-[40px] text-sm leading-relaxed text-zinc-400">
                         <li>
                           Owned end-to-end design strategy for acquisition, activation, and retention for Chewy Vet Care. Key surfaces include pet portal, scheduling, landing pages, post-appointment, and lifecycle touch-points (marketing campaigns, SEO, email, push, in-app).
                         </li>
@@ -261,32 +261,34 @@ export default function Navbar() {
 
                   <div>
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className="text-base font-bold text-[#f5f5f5]">Walmart</p>
-                      <span className="shrink-0 text-sm text-zinc-500">Jun 2023 – Dec 2024</span>
+                      <p className="text-base font-bold text-white">Walmart</p>
+                      <span className="shrink-0 text-sm text-white">Jun 2023 – Dec 2024</span>
                     </div>
-                    <p className="text-sm font-medium text-zinc-400">UX Designer III, Search &amp; Discovery</p>
-                    <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-zinc-500">
-                      <li>Owned all design strategy for typeahead and filters roadmap for Walmart e-commerce and contributed to core search, item tile, and fashion priorities.</li>
-                      <li>Launched a GenAI/LLM-powered comparison feature on Search within 4 months from concept to production, delivering +2.62% add-to-cart lift and +1.1% conversion lift.</li>
-                      <li>Shaped our end-to-end GenAI onboarding UX for Walmart&apos;s app experience, which was featured in CES 2024.</li>
-                    </ul>
+                    <div className="mt-3">
+                      <p className="pl-[26px] text-sm font-medium text-white">UX Designer III, Search &amp; Discovery</p>
+                      <ul className="mt-1.5 list-disc space-y-1.5 pl-[40px] text-sm leading-relaxed text-zinc-400">
+                        <li>Owned all design strategy for typeahead and filters roadmap for Walmart e-commerce and contributed to core search, item tile, and fashion priorities.</li>
+                        <li>Launched a GenAI/LLM-powered comparison feature on Search within 4 months from concept to production, delivering +2.62% add-to-cart lift and +1.1% conversion lift.</li>
+                        <li>Shaped our end-to-end GenAI onboarding UX for Walmart&apos;s app experience, which was featured in CES 2024.</li>
+                      </ul>
+                    </div>
                   </div>
 
                   <div>
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className="text-base font-bold text-[#f5f5f5]">Nordstrom</p>
-                      <span className="shrink-0 text-sm text-zinc-500">Nov 2020 – Dec 2022</span>
+                      <p className="text-base font-bold text-white">Nordstrom</p>
+                      <span className="shrink-0 text-sm text-white">Nov 2020 – Dec 2022</span>
                     </div>
                     <div className="mt-3">
                       <div className="flex items-center gap-4">
                         <div className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-zinc-500" />
                         <div className="flex flex-1 items-baseline justify-between gap-2">
-                          <p className="text-sm font-medium text-zinc-400">UX Designer II, Fulfillment CX</p>
-                          <span className="shrink-0 text-xs text-zinc-600">May 2022 – Dec 2022</span>
+                          <p className="text-sm font-medium text-white">UX Designer II, Fulfillment CX</p>
+                          <span className="shrink-0 text-xs text-white">May 2022 – Dec 2022</span>
                         </div>
                       </div>
                       <div className="ml-[4.5px] border-l border-zinc-700 py-2 pl-[19.5px]">
-                        <ul className="list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-zinc-500">
+                        <ul className="list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-zinc-400">
                           <li>Defined and owned design strategy for omni-channel CX, designing across high visibility touch-points such as home page, browse, PDP, checkout, and accounts that drove retention, conversion, and customer lifetime value.</li>
                           <li>Launched Stores tab on the Nordstrom app, acquiring +24K new customers using our alterations service across Nordstrom and Nordstrom Rack within the first month.</li>
                         </ul>
@@ -294,11 +296,11 @@ export default function Navbar() {
                       <div className="flex items-center gap-4">
                         <div className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-zinc-500" />
                         <div className="flex flex-1 items-baseline justify-between gap-2">
-                          <p className="text-sm font-medium text-zinc-400">UX Designer, Fulfillment &amp; Returns</p>
-                          <span className="shrink-0 text-xs text-zinc-600">Nov 2020 – May 2022</span>
+                          <p className="text-sm font-medium text-white">UX Designer, Fulfillment &amp; Returns</p>
+                          <span className="shrink-0 text-xs text-white">Nov 2020 – May 2022</span>
                         </div>
                       </div>
-                      <ul className="mt-1.5 list-disc space-y-1.5 pl-[40px] text-sm leading-relaxed text-zinc-500">
+                      <ul className="mt-1.5 list-disc space-y-1.5 pl-[40px] text-sm leading-relaxed text-zinc-400">
                         <li>Drove end-to-end fulfillment and returns UX across Web, iOS, and Android, covering the full purchase and post-purchase funnel.</li>
                         <li>Expanded customer control options for pickup order deadlines, resulting in +11.1M top line revenue for store pickups.</li>
                       </ul>
@@ -307,11 +309,11 @@ export default function Navbar() {
 
                   <div>
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className="text-base font-bold text-[#f5f5f5]">Best Buy</p>
-                      <span className="shrink-0 text-sm text-zinc-500">Jun 2019 – Sep 2019</span>
+                      <p className="text-base font-bold text-white">Best Buy</p>
+                      <span className="shrink-0 text-sm text-white">Jun 2019 – Sep 2019</span>
                     </div>
-                    <p className="text-sm font-medium text-zinc-400">UX Design Intern, Mobile Apps</p>
-                    <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-zinc-500">
+                    <p className="text-sm font-medium text-white">UX Design Intern, Mobile Apps</p>
+                    <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-zinc-400">
                       <li>Designed and launched several features across Support and Browse portfolios of the Best Buy app, driving +8% appointments booked, 60% fewer negative tech support reviews, and +4% browse conversion.</li>
                     </ul>
                   </div>
@@ -320,34 +322,34 @@ export default function Navbar() {
 
               {/* Skills */}
               <div className="mt-6 border-t border-zinc-700/50 pt-5">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-500">Skills &amp; Processes</h3>
+                <h3 className="text-sm font-bold uppercase tracking-wider text-white">Skills &amp; Processes</h3>
                 <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <p className="text-sm font-bold text-zinc-400">Strengths</p>
-                    <p className="mt-1 text-sm leading-relaxed text-zinc-500">iOS, Android, Web – Mobile, Tablet, Desktop, E-commerce, Retail, Fashion, Acquisition, Activation, Retention, Growth, A/B testing, GenAI and Agentic AI workflows</p>
+                    <p className="text-sm font-bold text-white">Strengths</p>
+                    <p className="mt-1 text-sm leading-relaxed text-zinc-400">iOS, Android, Web – Mobile, Tablet, Desktop, E-commerce, Retail, Fashion, Acquisition, Activation, Retention, Growth, A/B testing, GenAI and Agentic AI workflows</p>
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-zinc-400">Tools</p>
-                    <p className="mt-1 text-sm leading-relaxed text-zinc-500">Figma/Make, Claude (Cowork, Code), ChatGPT &amp; Codex, Cursor, FigJam, Protopie, Usertesting.com, Dscout, Jira, Confluence, Pen and Paper</p>
+                    <p className="text-sm font-bold text-white">Tools</p>
+                    <p className="mt-1 text-sm leading-relaxed text-zinc-400">Figma/Make, Claude (Cowork, Code), ChatGPT &amp; Codex, Cursor, FigJam, Protopie, Usertesting.com, Dscout, Jira, Confluence, Pen and Paper</p>
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-zinc-400">Design artifacts</p>
-                    <p className="mt-1 text-sm leading-relaxed text-zinc-500">Design charrettes, Sketches, User and task flows, Service blueprints, Journey maps, Personas, Wireframes, Information architecture, Prototypes, High fidelity mock-ups, Design systems, Documentation and guidelines, Accessibility, UX roadmaps, Product vision and strategy</p>
+                    <p className="text-sm font-bold text-white">Design artifacts</p>
+                    <p className="mt-1 text-sm leading-relaxed text-zinc-400">Design charrettes, Sketches, User and task flows, Service blueprints, Journey maps, Personas, Wireframes, Information architecture, Prototypes, High fidelity mock-ups, Design systems, Documentation and guidelines, Accessibility, UX roadmaps, Product vision and strategy</p>
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-zinc-400">Research artifacts</p>
-                    <p className="mt-1 text-sm leading-relaxed text-zinc-500">Interviews, Heuristic evaluations, User research, Task analysis, Usability studies, Contextual inquiries, Behavioral mapping, Surveys, Literature review</p>
+                    <p className="text-sm font-bold text-white">Research artifacts</p>
+                    <p className="mt-1 text-sm leading-relaxed text-zinc-400">Interviews, Heuristic evaluations, User research, Task analysis, Usability studies, Contextual inquiries, Behavioral mapping, Surveys, Literature review</p>
                   </div>
                 </div>
               </div>
 
               {/* Education */}
               <div className="mt-6 border-t border-zinc-700/50 pt-5">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-500">Education</h3>
+                <h3 className="text-sm font-bold uppercase tracking-wider text-white">Education</h3>
                 <div className="mt-3">
-                  <p className="text-base font-bold text-[#f5f5f5]">University of Washington</p>
+                  <p className="text-base font-bold text-white">University of Washington</p>
                   <p className="mt-0.5 text-sm text-zinc-400">(B.S.) Human-Centered Design &amp; Engineering</p>
-                  <p className="text-sm text-zinc-500">Focus: Human-Computer Interaction</p>
+                  <p className="text-sm text-zinc-400">Focus: Human-Computer Interaction</p>
                 </div>
               </div>
 
@@ -356,7 +358,7 @@ export default function Navbar() {
                 <a
                   href="/resume.pdf"
                   download="Franklin Huynh Resume.pdf"
-                  className="flex items-center gap-2 rounded-full border border-zinc-600 px-5 py-2 text-sm font-medium text-zinc-300 transition-all duration-200 hover:border-zinc-400 hover:text-white"
+                  className="flex items-center gap-2 rounded-full border border-zinc-600 px-5 py-2 text-sm font-medium text-white transition-all duration-200 hover:border-zinc-400 hover:text-white"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />

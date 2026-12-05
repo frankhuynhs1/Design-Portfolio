@@ -5,6 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import Navbar from "../components/Navbar";
 import CustomCursor from "../components/CustomCursor";
+import Starfield from "../components/Starfield";
+import GridSpotlight from "../components/GridSpotlight";
 
 const testimonials = [
   {
@@ -50,6 +52,8 @@ export default function About() {
   return (
     <div className="relative min-h-screen bg-[#0a0a0a] font-sans text-zinc-100">
       <CustomCursor />
+      <Starfield subtle />
+      <GridSpotlight />
       <div
         className="pointer-events-none fixed inset-0 z-0 opacity-[0.03]"
         style={{
@@ -123,7 +127,7 @@ export default function About() {
             </div>
 
             <div className="shrink-0 pt-12 mx-auto w-full max-w-[360px] sm:pt-16 sm:max-w-[420px] md:max-w-[430px] md:pt-20">
-              <div className="rotate-2 rounded-2xl bg-[#2a2a2a] p-3 pb-14 shadow-[0_8px_30px_rgba(0,0,0,0.5)] transition-transform duration-300 hover:-rotate-1">
+              <div className="rotate-2 rounded-2xl border border-zinc-700/40 bg-zinc-800/30 p-3 pb-14 shadow-[0_8px_30px_rgba(0,0,0,0.5)] backdrop-blur-sm transition-transform duration-300 hover:-rotate-1">
                 <div className="overflow-hidden rounded-xl">
                   <Image
                     src="/franklin.png"
