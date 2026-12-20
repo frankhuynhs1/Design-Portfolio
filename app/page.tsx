@@ -159,19 +159,15 @@ function HeartIcon({ size }: { size: number }) {
   );
 }
 
-/** Green result stamp for a highlight card's corner. */
+/** Result for a highlight card's corner: the case study chip's gray, with green only on the number. */
 function ResultStamp({ stamp, className = "" }: { stamp: Stamp; className?: string }) {
   return (
-    <div data-stamp className={`rounded-lg border-2 border-emerald-400 bg-emerald-950/80 p-0.5 text-center text-emerald-300 ${className}`}>
-      <div className="rounded-[4px] border border-emerald-400/50 px-2.5 py-1">
-        <div className="flex items-center justify-center gap-1.5 text-lg font-bold leading-none">
-          {stamp.value}
-          {stamp.heart && <HeartIcon size={16} />}
-        </div>
-        {stamp.label && (
-          <div className="mt-1 whitespace-pre text-[10px] font-semibold uppercase leading-[1.15] tracking-wider">{stamp.label}</div>
-        )}
+    <div data-stamp className={`flex min-h-[49px] min-w-[126px] flex-col justify-center rounded-xl bg-white/10 px-3 py-2 text-center ${className}`}>
+      <div className="flex items-center justify-center gap-1.5 text-base font-semibold leading-none text-emerald-300">
+        {stamp.value}
+        {stamp.heart && <HeartIcon size={14} />}
       </div>
+      {stamp.label && <div className="mt-1 whitespace-pre text-[11px] leading-[1.2] text-zinc-300">{stamp.label}</div>}
     </div>
   );
 }
@@ -576,16 +572,14 @@ export default function Home() {
               playing={hoveredHighlight === null ? undefined : hoveredHighlight === i}
               footer={project.stamp && <ResultChip stamp={project.stamp} />}
             />
-            {/* Result stamp, pressed onto the card's top right corner on hover (mouse only). Phone-width cards
+            {/* Result, faded into the card's top right corner on hover (mouse only). Phone-width cards
                 have no room beside the title, so they show a chip under the video instead. */}
             {project.stamp && (
               <div className="pointer-events-none absolute right-5 top-2 z-10 hidden h-[74px] items-center sm:flex">
                 <ResultStamp
                   stamp={project.stamp}
-                  className={`ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${
-                    hoveredHighlight === i
-                      ? "scale-100 opacity-0 transition-all delay-150 duration-300 [@media(hover:hover)]:opacity-100"
-                      : "scale-150 opacity-0 transition-opacity duration-150"
+                  className={`opacity-0 transition-opacity duration-300 ease-out ${
+                    hoveredHighlight === i ? "delay-100 [@media(hover:hover)]:opacity-100" : ""
                   }`}
                 />
               </div>
