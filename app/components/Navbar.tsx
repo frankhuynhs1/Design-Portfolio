@@ -304,7 +304,7 @@ export default function Navbar() {
                       <div className="ml-[4.5px] border-l border-zinc-700 py-2 pl-[19.5px]">
                         <ul className="list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-zinc-400">
                           <li>Defined and owned design strategy for omni-channel CX, designing across high visibility touch-points such as home page, browse, PDP, checkout, and accounts that drove retention, conversion, and customer lifetime value.</li>
-                          <li>Launched Stores tab on the Nordstrom app, acquiring +24K new customers using our alterations service across Nordstrom and Nordstrom Rack within the first month.</li>
+                          <li>Launched Stores tab on the Nordstrom app, acquiring +84K new customers using our alterations service across Nordstrom and Nordstrom Rack within the first month.</li>
                         </ul>
                       </div>
                       <div className="flex items-center gap-4">

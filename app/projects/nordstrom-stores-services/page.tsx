@@ -9,15 +9,16 @@ import Starfield from "../../components/Starfield";
 import GridSpotlight from "../../components/GridSpotlight";
 import ProjectCard from "../../components/ProjectCard";
 import { NordstromHero } from "../../components/ProjectHero";
+import ProsCons from "../../components/ProsCons";
 import ReachMap from "../../components/ReachMap";
 import ScrollReveal from "../../components/ScrollReveal";
 import ServiceAwareness from "../../components/ServiceAwareness";
 import TabWireframe from "../../components/TabWireframe";
 
 const metrics = [
-  { prefix: "+", num: 24, suffix: "k", label: "New & unique customers using alterations (1 mo after launch)" },
-  { prefix: "+", num: 1.63, suffix: "%", label: "Overall conversion" },
-  { prefix: "+$", num: 1.4, suffix: "M", label: "EBIT / Profitability over the year" },
+  { prefix: "+", num: 84, suffix: "k", label: "New alteration customers" },
+  { prefix: "+", num: 2.3, suffix: "%", label: "Overall conversion" },
+  { prefix: "+$", num: 9.4, suffix: "M", label: "EBIT profitability" },
 ];
 
 function AnimatedMetric({ prefix, num, suffix, duration = 1.6 }: { prefix: string; num: number; suffix: string; duration?: number }) {
@@ -215,21 +216,7 @@ export default function NordstromStoresServices() {
               </div>
               {/* Phone mockup */}
               <TabWireframe tab="Stores" />
-              {/* Pros & Cons */}
-              <div className="mt-6 flex w-full flex-col gap-2">
-                <div className="flex items-center gap-2 rounded-lg bg-emerald-500/8 px-3 py-2">
-                  <span className="block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
-                  <span className="text-xs leading-5 text-[#b3b3b3]">Happy path oriented</span>
-                </div>
-                <div className="flex items-center gap-2 rounded-lg bg-emerald-500/8 px-3 py-2">
-                  <span className="block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
-                  <span className="text-xs leading-5 text-[#b3b3b3]">Immediate access to store info</span>
-                </div>
-                <div className="flex items-center gap-2 rounded-lg bg-red-500/8 px-3 py-2">
-                  <span className="block h-1.5 w-1.5 shrink-0 rounded-full bg-red-400" />
-                  <span className="text-xs leading-5 text-[#b3b3b3]">Services not expected under &quot;Stores&quot;</span>
-                </div>
-              </div>
+              <ProsCons pros={["Happy path oriented", "Immediate access to store info"]} cons={["Services not expected under “Stores”"]} />
             </div>
 
             {/* VS divider */}
@@ -248,21 +235,7 @@ export default function NordstromStoresServices() {
               </div>
               {/* Phone mockup */}
               <TabWireframe tab="Services" />
-              {/* Pros & Cons */}
-              <div className="mt-6 flex w-full flex-col gap-2">
-                <div className="flex items-center gap-2 rounded-lg bg-emerald-500/8 px-3 py-2">
-                  <span className="block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
-                  <span className="text-xs leading-5 text-[#b3b3b3]">Services highly discoverable (biz goal)</span>
-                </div>
-                <div className="flex items-center gap-2 rounded-lg bg-red-500/8 px-3 py-2">
-                  <span className="block h-1.5 w-1.5 shrink-0 rounded-full bg-red-400" />
-                  <span className="text-xs leading-5 text-[#b3b3b3]">Store info not expected under &quot;Services&quot;</span>
-                </div>
-                <div className="flex items-center gap-2 rounded-lg bg-red-500/8 px-3 py-2">
-                  <span className="block h-1.5 w-1.5 shrink-0 rounded-full bg-red-400" />
-                  <span className="text-xs leading-5 text-[#b3b3b3]">Limited content in cold start</span>
-                </div>
-              </div>
+              <ProsCons pros={["Services highly discoverable (biz goal)"]} cons={["Store info not expected under “Services”", "Limited content in cold start"]} />
             </div>
           </div>
         </section>

@@ -406,7 +406,7 @@ export default function WalmartGenAIComparison() {
                   </div>
                 )}
                 <h3 className="flex items-center gap-2 text-lg font-bold text-[#f5f5f5]">
-                  {c.favorite && <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none" className="text-red-400"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>}
+                  {c.favorite && <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none" className="text-blue-400"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>}
                   {c.title}
                 </h3>
                 <p className="mt-2 text-base leading-7 text-[#b3b3b3]">{c.desc}</p>
@@ -572,7 +572,7 @@ export default function WalmartGenAIComparison() {
               title="Stores & Services"
               href="/projects/nordstrom-stores-services"
               tags={["Nordstrom • 2023"]}
-              metrics={["↑ 1.6% conversion", "↑ 24k new alteration users (1 mo after launch)", "↑ $1.4M EBIT profitability over the year"]}
+              metrics={["↑ 2.3% conversion", "↑ 84k new alteration customers", "↑ $9.4M EBIT profitability"]}
               videoSrc="/highlights/stores-services-reel.mp4"
               variant="featured"
             />
