@@ -106,6 +106,8 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
     const ctx = canvas?.getContext("2d");
     if (!canvas || !grid || !ctx) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Phones and tablets: the stars twinkle but hold their places
+    const touch = window.matchMedia("(hover: none)").matches;
     const brightness = subtle ? SUBTLE_BRIGHTNESS : 1;
 
     const glow = { white: makeGlow("255,255,255"), blue: makeGlow("135,170,225"), dust: makeGlow("215,212,200") };
@@ -162,9 +164,14 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
     };
 
     const resize = () => {
+      const newW = canvas.clientWidth;
+      const newH = canvas.clientHeight;
+      if (newW === w && newH === h) return;
+      // On touch screens a height-only change is the address bar sliding in or out, so keep the same stars
+      const keepStars = touch && newW === w;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth;
-      h = window.innerHeight;
+      w = newW;
+      h = newH;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -172,6 +179,7 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
       glowLayer.height = Math.ceil(h / GLOW_SCALE);
       glowCtx.setTransform(1 / GLOW_SCALE, 0, 0, 1 / GLOW_SCALE, 0, 0);
       glowCtx.globalCompositeOperation = "lighter";
+      if (keepStars) return;
       const count = Math.min(MAX_STARS, Math.round((w * h) / DENSITY));
       stars = Array.from({ length: count }, makeStar);
     };
@@ -317,7 +325,7 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
 
       // Stars (brighten when a comet passes close by)
       for (const s of stars) {
-        if (!reduceMotion) {
+        if (!reduceMotion && !touch) {
           const speed = DRIFT_MIN + s.depth * (DRIFT_MAX - DRIFT_MIN);
           s.x += dx * speed * dt;
           s.y += dy * speed * dt;
@@ -678,7 +686,8 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
   }, [subtle]);
 
   return (
-    <div aria-hidden="true" className={`starfield pointer-events-none fixed inset-0 z-0 ${visible ? "is-on" : ""}`}>
+    // As tall as the screen with the address bar hidden (lvh), so the sky doesn't resize while scrolling
+    <div aria-hidden="true" className={`starfield pointer-events-none fixed inset-x-0 top-0 z-0 h-lvh ${visible ? "is-on" : ""}`}>
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
       <div ref={gridRef} className="comet-grid absolute inset-0" />
     </div>
