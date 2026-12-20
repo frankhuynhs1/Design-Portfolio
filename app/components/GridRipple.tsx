@@ -15,8 +15,10 @@ const BRIGHTNESS = 0.6;
 const COLOR = "255,255,255";
 /** Strongest opacity of the soft white glow under the ring. */
 const GLOW_OPACITY = 0.07;
-/** The glow is painted at 1/8 size and smoothly scaled up, which keeps it cheap. */
-const GLOW_SCALE = 8;
+/** The ring fades out this many widths from its centre line; nothing beyond that is worked out or drawn. */
+const REACH = 2.4;
+/** Most pixels the canvas may use. Very large screens draw a touch softer, which motion hides, to stay smooth. */
+const MAX_PIXELS = 6_000_000;
 
 /** Line brightness is rounded to this many levels so each level can be drawn in one go. */
 const LEVELS = 12;
@@ -39,17 +41,15 @@ export default function GridRipple({ originX, originY }: { originX?: number; ori
     let w = 0;
     let h = 0;
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = canvas.clientWidth;
       h = canvas.clientHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.max(1, Math.sqrt(MAX_PIXELS / (w * h))));
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
 
-    const glow = document.createElement("canvas");
-    const glowCtx = glow.getContext("2d");
     let t = 0;
     let last = 0;
     let raf = 0;
@@ -71,31 +71,19 @@ export default function GridRipple({ originX, originY }: { originX?: number; ori
         const dy = y - oy;
         const d = Math.hypot(dx, dy) || 1;
         const u = (d - radius) / width;
-        return { strength: Math.abs(u) > 3 ? 0 : Math.exp(-u * u) * fade, rx: dx / d, ry: dy / d };
+        return { strength: Math.abs(u) > REACH ? 0 : Math.exp(-u * u) * fade, rx: dx / d, ry: dy / d };
       };
 
-      // Soft glow under the lines
-      if (glowCtx) {
-        const sw = Math.ceil(w / GLOW_SCALE);
-        const sh = Math.ceil(h / GLOW_SCALE);
-        if (glow.width !== sw || glow.height !== sh) {
-          glow.width = sw;
-          glow.height = sh;
-        }
-        const img = glowCtx.createImageData(sw, sh);
-        for (let y = 0, i = 0; y < sh; y++) {
-          for (let x = 0; x < sw; x++, i += 4) {
-            const { strength } = wave((x + 0.5) * GLOW_SCALE, (y + 0.5) * GLOW_SCALE);
-            img.data[i] = 255;
-            img.data[i + 1] = 255;
-            img.data[i + 2] = 255;
-            img.data[i + 3] = 255 * GLOW_OPACITY * strength;
-          }
-        }
-        glowCtx.putImageData(img, 0, 0);
-        ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(glow, 0, 0, sw * GLOW_SCALE, sh * GLOW_SCALE);
+      // Soft glow under the lines: one ring-shaped gradient
+      const inner = Math.max(0, radius - width * REACH);
+      const outer = radius + width * REACH;
+      const ring = ctx.createRadialGradient(ox, oy, inner, ox, oy, outer);
+      for (let i = 0; i <= 12; i++) {
+        const u = (inner + ((outer - inner) * i) / 12 - radius) / width;
+        ring.addColorStop(i / 12, `rgba(${COLOR},${i === 12 ? 0 : GLOW_OPACITY * Math.exp(-u * u) * fade})`);
       }
+      ctx.fillStyle = ring;
+      ctx.fillRect(ox - outer, oy - outer, outer * 2, outer * 2);
 
       // Work out every grid point once: two per cell, plus a margin so bent lines still reach the edges
       const step = CELL / 2;

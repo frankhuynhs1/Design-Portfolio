@@ -343,7 +343,7 @@ export default function NordstromStoresServices() {
                   {/* Notch */}
                   <rect x="65" y="0" width="70" height="18" rx="9" fill="#000" />
                   {/* Header */}
-                  <text x="100" y="36" textAnchor="middle" fontSize="10" fontWeight="600" fill="#000" fontFamily="Product Sans, sans-serif">Stores &amp; Services</text>
+                  <text x="100" y="36" textAnchor="middle" fontSize="10" fontWeight="600" fill="#000" fontFamily="sans-serif">Stores &amp; Services</text>
                   {/* Map */}
                   <rect x="0" y="46" width="200" height="120" fill="#e8e4df" />
                   {/* Water */}
@@ -384,30 +384,30 @@ export default function NordstromStoresServices() {
                   <circle cx="45" cy="140" r="3.5" fill="#c00" />
                   {/* Nordstrom pin */}
                   <circle cx="100" cy="106" r="7" fill="#000" />
-                  <text x="100" y="110" textAnchor="middle" fontSize="8" fontWeight="700" fill="#fff" fontFamily="Product Sans, sans-serif" dominantBaseline="central" dy="-4">N</text>
+                  <text x="100" y="110" textAnchor="middle" fontSize="8" fontWeight="700" fill="#fff" fontFamily="sans-serif" dominantBaseline="central" dy="-4">N</text>
                   {/* Find a Store */}
-                  <text x="100" y="182" textAnchor="middle" fontSize="8" fill="#333" fontFamily="Product Sans, sans-serif">Find a Store</text>
+                  <text x="100" y="182" textAnchor="middle" fontSize="8" fill="#333" fontFamily="sans-serif">Find a Store</text>
                   {/* Search */}
                   <rect x="16" y="190" width="168" height="22" rx="6" fill="#f2f2f2" />
-                  <text x="28" y="205" fontSize="7" fill="#aaa" fontFamily="Product Sans, sans-serif">Seattle</text>
+                  <text x="28" y="205" fontSize="7" fill="#aaa" fontFamily="sans-serif">Seattle</text>
                   {/* Result */}
                   <rect x="16" y="220" width="168" height="56" rx="8" fill="#f8f8f8" />
                   <rect x="24" y="228" width="9" height="9" rx="2" fill="#000" />
-                  <text x="38" y="235" fontSize="7" fontWeight="600" fill="#000" fontFamily="Product Sans, sans-serif">Downtown Seattle</text>
-                  <text x="170" y="235" textAnchor="end" fontSize="6" fill="#aaa" fontFamily="Product Sans, sans-serif">0.6 mi</text>
-                  <text x="24" y="248" fontSize="5.5" fill="#888" fontFamily="Product Sans, sans-serif">500 Pine Street, Seattle WA</text>
-                  <text x="24" y="262" fontSize="5" fill="#aaa" fontFamily="Product Sans, sans-serif">Gift Wrap · Curbside Pickup</text>
+                  <text x="38" y="235" fontSize="7" fontWeight="600" fill="#000" fontFamily="sans-serif">Downtown Seattle</text>
+                  <text x="170" y="235" textAnchor="end" fontSize="6" fill="#aaa" fontFamily="sans-serif">0.6 mi</text>
+                  <text x="24" y="248" fontSize="5.5" fill="#888" fontFamily="sans-serif">500 Pine Street, Seattle WA</text>
+                  <text x="24" y="262" fontSize="5" fill="#aaa" fontFamily="sans-serif">Gift Wrap · Curbside Pickup</text>
                   {/* Button */}
                   <rect x="20" y="286" width="60" height="18" rx="9" fill="none" stroke="#000" strokeWidth="0.8" />
-                  <text x="50" y="298" textAnchor="middle" fontSize="6.5" fontWeight="500" fill="#000" fontFamily="Product Sans, sans-serif">Set Your Store</text>
+                  <text x="50" y="298" textAnchor="middle" fontSize="6.5" fontWeight="500" fill="#000" fontFamily="sans-serif">Set Your Store</text>
                   {/* Tab bar */}
                   <line x1="0" y1="342" x2="200" y2="342" stroke="#eee" strokeWidth="0.5" />
-                  <text x="28" y="360" textAnchor="middle" fontSize="6.5" fill="#bbb" fontFamily="Product Sans, sans-serif">Home</text>
-                  <text x="68" y="360" textAnchor="middle" fontSize="6.5" fill="#bbb" fontFamily="Product Sans, sans-serif">Search</text>
-                  <text x="104" y="360" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#000" fontFamily="Product Sans, sans-serif">Stores</text>
+                  <text x="28" y="360" textAnchor="middle" fontSize="6.5" fill="#bbb" fontFamily="sans-serif">Home</text>
+                  <text x="68" y="360" textAnchor="middle" fontSize="6.5" fill="#bbb" fontFamily="sans-serif">Search</text>
+                  <text x="104" y="360" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#000" fontFamily="sans-serif">Stores</text>
                   <line x1="90" y1="366" x2="118" y2="366" stroke="#000" strokeWidth="1.5" strokeLinecap="round" />
-                  <text x="142" y="360" textAnchor="middle" fontSize="6.5" fill="#bbb" fontFamily="Product Sans, sans-serif">Wish List</text>
-                  <text x="178" y="360" textAnchor="middle" fontSize="6.5" fill="#bbb" fontFamily="Product Sans, sans-serif">Account</text>
+                  <text x="142" y="360" textAnchor="middle" fontSize="6.5" fill="#bbb" fontFamily="sans-serif">Wish List</text>
+                  <text x="178" y="360" textAnchor="middle" fontSize="6.5" fill="#bbb" fontFamily="sans-serif">Account</text>
                 </svg>
               </div>
               {/* Pros & Cons */}
@@ -448,41 +448,41 @@ export default function NordstromStoresServices() {
                   {/* Notch */}
                   <rect x="65" y="0" width="70" height="18" rx="9" fill="#000" />
                   {/* Header */}
-                  <text x="100" y="36" textAnchor="middle" fontSize="10" fontWeight="600" fill="#000" fontFamily="Product Sans, sans-serif">Your Store</text>
+                  <text x="100" y="36" textAnchor="middle" fontSize="10" fontWeight="600" fill="#000" fontFamily="sans-serif">Your Store</text>
                   {/* Set store banner */}
                   <rect x="16" y="46" width="168" height="58" rx="10" fill="#f5f5f5" />
                   <circle cx="40" cy="70" r="14" fill="#e0e0e0" />
-                  <text x="40" y="70" textAnchor="middle" fontSize="11" fontWeight="700" fill="#000" fontFamily="Product Sans, sans-serif" dominantBaseline="central">N</text>
-                  <text x="62" y="64" fontSize="7" fontWeight="600" fill="#000" fontFamily="Product Sans, sans-serif">Set your preferred store</text>
-                  <text x="62" y="74" fontSize="5.5" fill="#999" fontFamily="Product Sans, sans-serif">See store hours, services, and more.</text>
+                  <text x="40" y="70" textAnchor="middle" fontSize="11" fontWeight="700" fill="#000" fontFamily="sans-serif" dominantBaseline="central">N</text>
+                  <text x="62" y="64" fontSize="7" fontWeight="600" fill="#000" fontFamily="sans-serif">Set your preferred store</text>
+                  <text x="62" y="74" fontSize="5.5" fill="#999" fontFamily="sans-serif">See store hours, services, and more.</text>
                   <rect x="62" y="82" width="52" height="12" rx="6" fill="none" stroke="#000" strokeWidth="0.7" />
-                  <text x="88" y="88" textAnchor="middle" fontSize="5.5" fill="#000" fontFamily="Product Sans, sans-serif" dominantBaseline="central">Find a Store</text>
+                  <text x="88" y="88" textAnchor="middle" fontSize="5.5" fill="#000" fontFamily="sans-serif" dominantBaseline="central">Find a Store</text>
                   {/* Section title */}
-                  <text x="16" y="124" fontSize="8.5" fontWeight="700" fill="#000" fontFamily="Product Sans, sans-serif">Virtual appointments</text>
+                  <text x="16" y="124" fontSize="8.5" fontWeight="700" fill="#000" fontFamily="sans-serif">Virtual appointments</text>
                   {/* Service card 1 */}
                   <rect x="16" y="136" width="82" height="130" rx="8" fill="#f5f5f5" />
                   <rect x="16" y="136" width="82" height="56" rx="8" fill="#e0d8cf" />
-                  <text x="22" y="206" fontSize="6.5" fontWeight="600" fill="#000" fontFamily="Product Sans, sans-serif">Personal Styling</text>
-                  <text x="22" y="217" fontSize="5" fill="#888" fontFamily="Product Sans, sans-serif">Free fashion and fit advice</text>
-                  <text x="22" y="226" fontSize="5" fill="#888" fontFamily="Product Sans, sans-serif">in a 30-min meeting.</text>
-                  <text x="22" y="240" fontSize="5" fill="#555" fontFamily="Product Sans, sans-serif">✓ Expert styling</text>
-                  <text x="22" y="250" fontSize="5" fill="#555" fontFamily="Product Sans, sans-serif">✓ Wardrobe tips</text>
+                  <text x="22" y="206" fontSize="6.5" fontWeight="600" fill="#000" fontFamily="sans-serif">Personal Styling</text>
+                  <text x="22" y="217" fontSize="5" fill="#888" fontFamily="sans-serif">Free fashion and fit advice</text>
+                  <text x="22" y="226" fontSize="5" fill="#888" fontFamily="sans-serif">in a 30-min meeting.</text>
+                  <text x="22" y="240" fontSize="5" fill="#555" fontFamily="sans-serif">✓ Expert styling</text>
+                  <text x="22" y="250" fontSize="5" fill="#555" fontFamily="sans-serif">✓ Wardrobe tips</text>
                   {/* Service card 2 */}
                   <rect x="104" y="136" width="82" height="130" rx="8" fill="#f5f5f5" />
                   <rect x="104" y="136" width="82" height="56" rx="8" fill="#d5dae0" />
-                  <text x="110" y="206" fontSize="6.5" fontWeight="600" fill="#000" fontFamily="Product Sans, sans-serif">Beauty Consult</text>
-                  <text x="110" y="217" fontSize="5" fill="#888" fontFamily="Product Sans, sans-serif">Personalized beauty</text>
-                  <text x="110" y="226" fontSize="5" fill="#888" fontFamily="Product Sans, sans-serif">session with an expert.</text>
-                  <text x="110" y="240" fontSize="5" fill="#555" fontFamily="Product Sans, sans-serif">✓ Skincare routine</text>
-                  <text x="110" y="250" fontSize="5" fill="#555" fontFamily="Product Sans, sans-serif">✓ Product recs</text>
+                  <text x="110" y="206" fontSize="6.5" fontWeight="600" fill="#000" fontFamily="sans-serif">Beauty Consult</text>
+                  <text x="110" y="217" fontSize="5" fill="#888" fontFamily="sans-serif">Personalized beauty</text>
+                  <text x="110" y="226" fontSize="5" fill="#888" fontFamily="sans-serif">session with an expert.</text>
+                  <text x="110" y="240" fontSize="5" fill="#555" fontFamily="sans-serif">✓ Skincare routine</text>
+                  <text x="110" y="250" fontSize="5" fill="#555" fontFamily="sans-serif">✓ Product recs</text>
                   {/* Tab bar */}
                   <line x1="0" y1="342" x2="200" y2="342" stroke="#eee" strokeWidth="0.5" />
-                  <text x="28" y="360" textAnchor="middle" fontSize="6.5" fill="#bbb" fontFamily="Product Sans, sans-serif">Home</text>
-                  <text x="68" y="360" textAnchor="middle" fontSize="6.5" fill="#bbb" fontFamily="Product Sans, sans-serif">Search</text>
-                  <text x="104" y="360" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#000" fontFamily="Product Sans, sans-serif">Services</text>
+                  <text x="28" y="360" textAnchor="middle" fontSize="6.5" fill="#bbb" fontFamily="sans-serif">Home</text>
+                  <text x="68" y="360" textAnchor="middle" fontSize="6.5" fill="#bbb" fontFamily="sans-serif">Search</text>
+                  <text x="104" y="360" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#000" fontFamily="sans-serif">Services</text>
                   <line x1="88" y1="366" x2="120" y2="366" stroke="#000" strokeWidth="1.5" strokeLinecap="round" />
-                  <text x="142" y="360" textAnchor="middle" fontSize="6.5" fill="#bbb" fontFamily="Product Sans, sans-serif">Wish List</text>
-                  <text x="178" y="360" textAnchor="middle" fontSize="6.5" fill="#bbb" fontFamily="Product Sans, sans-serif">Account</text>
+                  <text x="142" y="360" textAnchor="middle" fontSize="6.5" fill="#bbb" fontFamily="sans-serif">Wish List</text>
+                  <text x="178" y="360" textAnchor="middle" fontSize="6.5" fill="#bbb" fontFamily="sans-serif">Account</text>
                 </svg>
               </div>
               {/* Pros & Cons */}

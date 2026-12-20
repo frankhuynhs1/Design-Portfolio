@@ -2,33 +2,6 @@
 
 
 @font-face {
-  font-family: "Product Sans";
-  src: url("/fonts/ProductSans-Regular.woff2") format("woff2"),
-    url("/fonts/ProductSans-Regular.woff") format("woff");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Product Sans";
-  src: url("/fonts/ProductSans-Medium.woff2") format("woff2"),
-    url("/fonts/ProductSans-Medium.woff") format("woff");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Product Sans";
-  src: url("/fonts/ProductSans-Bold.woff2") format("woff2"),
-    url("/fonts/ProductSans-Bold.woff") format("woff");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
   font-family: "Anthropic Sans";
   src: url("/fonts/AnthropicSans-Roman-Web.woff2") format("woff2");
   font-weight: 300 800;
@@ -39,8 +12,7 @@
 :root {
   --background: #0a0a0a;
   --foreground: #fafafa;
-  --font-product-sans: "Product Sans", system-ui, sans-serif;
-  --font-anthropic-sans: "Anthropic Sans", "Product Sans", system-ui, sans-serif;
+  --font-anthropic-sans: "Anthropic Sans", system-ui, sans-serif;
 }
 
 @theme inline {
