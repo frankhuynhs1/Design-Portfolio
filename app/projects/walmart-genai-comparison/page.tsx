@@ -572,7 +572,7 @@ export default function WalmartGenAIComparison() {
               title="Stores & Services"
               href="/projects/nordstrom-stores-services"
               tags={["Nordstrom • 2023"]}
-              metrics={["↑ 2.3% conversion", "↑ 84k new alteration customers", "↑ $9.4M EBIT profitability"]}
+              metrics={["+2.3% conversion", "+84k new alteration customers", "+$9.4M EBIT profitability"]}
               videoSrc="/highlights/stores-services-reel.mp4"
               variant="featured"
             />

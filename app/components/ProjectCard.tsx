@@ -10,7 +10,7 @@ import TransparentVideo from "./TransparentVideo";
  * space (invisibly), so the pills never change width or wrap differently while it counts.
  */
 function AnimatedTag({ text, visible }: { text: string; visible: boolean }) {
-  const [, prefix, number, rest] = text.match(/^([↑↓]\s*\$?)([\d.]+)((?:%|k|M).*)$/) ?? [];
+  const [, prefix, number, rest] = text.match(/^([+-]\$?)([\d.]+)((?:%|k|M).*)$/) ?? [];
   const [count, setCount] = useState<string | null>(null);
 
   useEffect(() => {

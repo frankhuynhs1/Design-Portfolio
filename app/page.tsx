@@ -153,7 +153,7 @@ type Stamp = { value: string; label?: string; heart?: boolean };
 
 function HeartIcon({ size }: { size: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className="text-red-500" aria-hidden="true">
       <path d="M12 21s-8.5-5.3-10.2-10.6C.6 6.5 3.2 3 6.7 3 9 3 10.9 4.2 12 6c1.1-1.8 3-3 5.3-3 3.5 0 6.1 3.5 4.9 7.4C20.5 15.7 12 21 12 21z" />
     </svg>
   );
@@ -163,7 +163,7 @@ function HeartIcon({ size }: { size: number }) {
 function ResultStamp({ stamp, className = "" }: { stamp: Stamp; className?: string }) {
   return (
     <div data-stamp className={`flex min-h-[49px] min-w-[126px] flex-col justify-center rounded-xl bg-white/10 px-3 py-2 text-center ${className}`}>
-      <div className="flex items-center justify-center gap-1.5 text-base font-semibold leading-none text-emerald-300">
+      <div className={`flex items-center justify-center gap-1.5 text-base font-semibold leading-none ${stamp.heart ? "text-white" : "text-emerald-300"}`}>
         {stamp.value}
         {stamp.heart && <HeartIcon size={14} />}
       </div>
@@ -199,10 +199,10 @@ const featuredProjects = [
     href: "/projects/walmart-genai-comparison",
     tags: ["Walmart • 2024"],
     metrics: [
-      "↑ 2.6% add to cart / visitor",
-      "↑ 1.1% first time buyer conversion",
-      "↓ 1.8% session cart removal",
-      "↑ 12.8% re-engagement",
+      "+2.6% add to cart / visitor",
+      "+1.1% first time buyer conversion",
+      "-1.8% session cart removal",
+      "+12.8% re-engagement",
     ],
     videoSrc: "/highlights/comparison-reel.mp4",
   },
@@ -211,9 +211,9 @@ const featuredProjects = [
     href: "/projects/nordstrom-stores-services",
     tags: ["Nordstrom • 2023"],
     metrics: [
-      "↑ 2.3% conversion",
-      "↑ 84k new alteration customers",
-      "↑ $9.4M EBIT profitability",
+      "+2.3% conversion",
+      "+84k new alteration customers",
+      "+$9.4M EBIT profitability",
     ],
     videoSrc: "/highlights/stores-services-reel.mp4",
   },
