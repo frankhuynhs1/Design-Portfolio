@@ -120,7 +120,7 @@ export default function ProjectCard({
           </h3>
         </div>
         {!isHighlight && (
-          <div className="shrink-0 relative flex h-10 w-[4.5rem] items-center rounded-full transition-all duration-300 liquid-glass group-hover/card:border-white/40 group-hover/card:shadow-[0_0_12px_rgba(255,255,255,0.25)]">
+          <div className="shrink-0 relative flex h-10 w-[4.5rem] items-center rounded-full transition-all duration-300 liquid-glass">
             <div className="absolute left-2 z-10 transition-all duration-300 group-hover/card:left-[calc(100%-30px)]">
               <svg
                 xmlns="http://www.w3.org/2000/svg"

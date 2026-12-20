@@ -436,15 +436,62 @@ h6 {
   50% { transform: scale(1.06); }
 }
 
-.liquid-glass {
-  background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.04));
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255,255,255,0.12);
-  box-shadow:
-    0 4px 16px rgba(0,0,0,0.15),
-    inset 0 1px 0 rgba(255,255,255,0.15),
-    inset 0 -1px 0 rgba(255,255,255,0.05);
+/* ---------- Liquid Glass, after iOS 27 ----------
+   More tint and diffusion than iOS 26 so labels stay readable, a darkened edge that lifts the glass off
+   what's behind it, and a brighter highlight that catches the top left and bottom right of the rim.
+   In the components layer so Tailwind classes on an element (position, shadow…) still win. */
+@layer components {
+  .liquid-glass {
+    position: relative;
+    border: 1px solid transparent; /* the rim is drawn over this by ::before */
+    background-color: rgba(26, 28, 34, 0.42);
+    background-image: linear-gradient(160deg, rgba(255,255,255,0.16), rgba(255,255,255,0.05) 45%, rgba(255,255,255,0.09));
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,0.4),
+      0 6px 20px rgba(0,0,0,0.28),
+      inset 0 0 8px rgba(0,0,0,0.3),
+      inset 0 1px 1px rgba(255,255,255,0.18);
+  }
+  .liquid-glass::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(135deg, rgba(255,255,255,0.7), rgba(255,255,255,0.2) 30%, rgba(255,255,255,0.1) 55%, rgba(255,255,255,0.18) 75%, rgba(255,255,255,0.5));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0.8;
+    transition: opacity 0.3s;
+  }
+  /* The glass lights up under the pointer; a project card lights up its own arrow */
+  @media (hover: hover) {
+    :is(a, button).liquid-glass:hover,
+    .group\/card:hover .liquid-glass {
+      background-color: rgba(70, 74, 86, 0.5);
+    }
+    :is(a, button).liquid-glass:hover::before,
+    .group\/card:hover .liquid-glass::before {
+      opacity: 1;
+    }
+  }
+  /* Same accessibility settings Apple's glass follows */
+  @media (prefers-reduced-transparency: reduce) {
+    .liquid-glass {
+      background-color: #26282e;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  @media (prefers-contrast: more) {
+    .liquid-glass { background-color: rgba(16, 17, 20, 0.85); }
+    .liquid-glass::before { background: rgba(255,255,255,0.85); opacity: 1; }
+  }
 }
 
 

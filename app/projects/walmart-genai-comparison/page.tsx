@@ -321,7 +321,7 @@ export default function WalmartGenAIComparison() {
                 {canScrollCompLeft && (
                   <button
                     onClick={() => { const el = compScrollRef.current; if (el) el.scrollBy({ left: -el.clientWidth * 0.6, behavior: "smooth" }); }}
-                    className="liquid-glass absolute left-2 xl:-left-[60px] top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full transition-opacity hover:opacity-90"
+                    className="liquid-glass absolute left-2 xl:-left-[60px] top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full transition-all duration-300 active:scale-95"
                     aria-label="Scroll left"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -332,7 +332,7 @@ export default function WalmartGenAIComparison() {
                 {canScrollCompRight && (
                   <button
                     onClick={() => { const el = compScrollRef.current; if (el) el.scrollBy({ left: el.clientWidth * 0.6, behavior: "smooth" }); }}
-                    className="liquid-glass absolute right-2 xl:-right-[60px] top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full transition-opacity hover:opacity-90"
+                    className="liquid-glass absolute right-2 xl:-right-[60px] top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full transition-all duration-300 active:scale-95"
                     aria-label="Scroll right"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -444,7 +444,7 @@ export default function WalmartGenAIComparison() {
             {canScrollResLeft && (
               <button
                 onClick={() => { const el = researchScrollRef.current; if (el) el.scrollBy({ left: -el.clientWidth * 0.6, behavior: "smooth" }); }}
-                className="liquid-glass absolute left-2 xl:-left-[60px] top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full transition-opacity hover:opacity-90"
+                className="liquid-glass absolute left-2 xl:-left-[60px] top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full transition-all duration-300 active:scale-95"
                 aria-label="Scroll left"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -455,7 +455,7 @@ export default function WalmartGenAIComparison() {
             {canScrollResRight && (
               <button
                 onClick={() => { const el = researchScrollRef.current; if (el) el.scrollBy({ left: el.clientWidth * 0.6, behavior: "smooth" }); }}
-                className="liquid-glass absolute right-2 xl:-right-[60px] top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full transition-opacity hover:opacity-90"
+                className="liquid-glass absolute right-2 xl:-right-[60px] top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full transition-all duration-300 active:scale-95"
                 aria-label="Scroll right"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

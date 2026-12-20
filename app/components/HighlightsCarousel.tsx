@@ -38,7 +38,7 @@ export default function HighlightsCarousel({ children }: { children: ReactNode }
       {canScrollLeft && (
         <button
           onClick={() => scroll("left")}
-          className="liquid-glass absolute left-6 top-1/2 z-20 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full transition-opacity hover:opacity-90"
+          className="liquid-glass absolute left-6 top-1/2 z-20 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full transition-all duration-300 active:scale-95"
           aria-label="Scroll left"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -50,7 +50,7 @@ export default function HighlightsCarousel({ children }: { children: ReactNode }
       {canScrollRight && (
         <button
           onClick={() => scroll("right")}
-          className="liquid-glass absolute right-6 top-1/2 z-20 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full transition-opacity hover:opacity-90"
+          className="liquid-glass absolute right-6 top-1/2 z-20 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full transition-all duration-300 active:scale-95"
           aria-label="Scroll right"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
