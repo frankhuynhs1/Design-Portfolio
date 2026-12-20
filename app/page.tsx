@@ -184,11 +184,11 @@ const featuredProjects = [
 ];
 
 const brands = [
-  { name: "Chewy", logo: "/brands/chewy.png", width: 85, height: 24, hoverBg: "#1C49C2" },
-  { name: "Walmart", logo: "/brands/walmart.png", width: 100, height: 22, hoverBg: "#0053E2" },
-  { name: "Nordstrom", logo: "/brands/nordstrom.png", width: 110, height: 20, hoverBg: "#000000" },
-  { name: "Nordstrom Rack", logo: "/brands/nordstrom-rack.png", logoHover: "/brands/nordstrom-rack-hover.png", width: 100, height: 22, hoverBg: "#BAEAFB" },
-  { name: "Best Buy", logo: "/brands/bestbuy.png", logoHover: "/brands/bestbuy-hover.png", width: 70, height: 30, hoverBg: "#0046be" },
+  { name: "Chewy", icons: ["dog", "cat"], logo: "/brands/chewy.png", width: 85, height: 24, hoverBg: "#1C49C2" },
+  { name: "Walmart", icons: ["bag", "apple"], logo: "/brands/walmart.png", width: 100, height: 22, hoverBg: "#0053E2" },
+  { name: "Nordstrom", icons: ["heel", "dress"], logo: "/brands/nordstrom.png", width: 110, height: 20, hoverBg: "#000000" },
+  { name: "Nordstrom Rack", icons: ["shirt", "jeans"], logo: "/brands/nordstrom-rack.png", logoHover: "/brands/nordstrom-rack-hover.png", width: 100, height: 22, hoverBg: "#BAEAFB" },
+  { name: "Best Buy", icons: ["tv", "headphones"], logo: "/brands/bestbuy.png", logoHover: "/brands/bestbuy-hover.png", width: 70, height: 30, hoverBg: "#0046be" },
 ];
 
 export default function Home() {
@@ -462,125 +462,11 @@ export default function Home() {
                 className="group/brand relative flex h-[72px] w-[calc(33.333%-8px)] items-center justify-center rounded-2xl border border-zinc-700/40 bg-zinc-800/30 px-3 transition-all duration-300 hover:scale-105 hover:-rotate-2 sm:h-[96px] sm:w-auto sm:flex-1 sm:px-6"
               >
                 {/* Hover icons */}
-                <div className="absolute -bottom-10 left-1/2 z-20 flex -translate-x-1/2 items-start gap-1 opacity-0 transition-all duration-300 group-hover/brand:opacity-100 group-hover/brand:-bottom-12">
-                  {brand.name === "Chewy" && (<>
-                    {/* Dog */}
-                    <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
-                      <path d="M10 20C10 14 12 6 18 8C22 9 22 14 22 18" fill="#8d6e4a" />
-                      <path d="M54 20C54 14 52 6 46 8C42 9 42 14 42 18" fill="#8d6e4a" />
-                      <path d="M12 22C12 22 10 44 18 52C22 56 28 58 32 58C36 58 42 56 46 52C54 44 52 22 52 22C52 22 48 16 32 16C16 16 12 22 12 22Z" fill="#c49a6c" />
-                      <path d="M10 20C10 14 13 8 18 10C21 11 21 15 21 18" fill="#d4a96a" />
-                      <path d="M54 20C54 14 51 8 46 10C43 11 43 15 43 18" fill="#d4a96a" />
-                      <ellipse cx="24" cy="30" rx="3.5" ry="4" fill="#333" />
-                      <ellipse cx="40" cy="30" rx="3.5" ry="4" fill="#333" />
-                      <ellipse cx="25" cy="29" rx="1.5" ry="1.5" fill="#fff" />
-                      <ellipse cx="41" cy="29" rx="1.5" ry="1.5" fill="#fff" />
-                      <ellipse cx="32" cy="38" rx="4" ry="3" fill="#333" />
-                      <path d="M28 42C28 42 30 45 32 45C34 45 36 42 36 42" stroke="#333" strokeWidth="1.5" strokeLinecap="round" fill="none" />
-                    </svg>
-                    {/* Cat */}
-                    <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
-                      <path d="M12 18C12 12 16 4 22 4C26 4 28 8 28 12" fill="#f9a825" />
-                      <path d="M52 18C52 12 48 4 42 4C38 4 36 8 36 12" fill="#f9a825" />
-                      <path d="M10 22C10 22 8 44 16 52C20 56 28 58 32 58C36 58 44 56 48 52C56 44 54 22 54 22C54 22 50 16 32 16C14 16 10 22 10 22Z" fill="#f9a825" />
-                      <path d="M12 18C12 12 16 6 22 6C25 6 26 9 26 12" fill="#fbc02d" />
-                      <path d="M52 18C52 12 48 6 42 6C39 6 38 9 38 12" fill="#fbc02d" />
-                      <ellipse cx="24" cy="30" rx="4" ry="4.5" fill="#333" />
-                      <ellipse cx="40" cy="30" rx="4" ry="4.5" fill="#333" />
-                      <ellipse cx="25" cy="29" rx="1.5" ry="1.5" fill="#fff" />
-                      <ellipse cx="41" cy="29" rx="1.5" ry="1.5" fill="#fff" />
-                      <ellipse cx="32" cy="37" rx="3" ry="2" fill="#e88" />
-                      <path d="M29 39C29 39 30.5 42 32 42C33.5 42 35 39 35 39" stroke="#333" strokeWidth="1.5" strokeLinecap="round" fill="none" />
-                      <line x1="14" y1="34" x2="22" y2="32" stroke="#d4a" strokeWidth="1" strokeLinecap="round" opacity="0.3" />
-                      <line x1="14" y1="37" x2="22" y2="36" stroke="#d4a" strokeWidth="1" strokeLinecap="round" opacity="0.3" />
-                      <line x1="42" y1="32" x2="50" y2="34" stroke="#d4a" strokeWidth="1" strokeLinecap="round" opacity="0.3" />
-                      <line x1="42" y1="36" x2="50" y2="37" stroke="#d4a" strokeWidth="1" strokeLinecap="round" opacity="0.3" />
-                    </svg>
-                  </>)}
-                  {brand.name === "Walmart" && (<>
-                    {/* Shopping bag */}
-                    <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
-                      <path d="M14 24H50L46 56H18L14 24Z" fill="#ffc220" />
-                      <path d="M14 24H50L48 28H16L14 24Z" fill="#e6ad00" />
-                      <path d="M24 24V18C24 13.6 27.6 10 32 10C36.4 10 40 13.6 40 18V24" stroke="#c49000" strokeWidth="3" fill="none" strokeLinecap="round" />
-                      <rect x="28" y="34" width="8" height="10" rx="2" fill="#e6ad00" />
-                    </svg>
-                    {/* Apple */}
-                    <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
-                      <path d="M32 16C28 10 34 4 36 6C38 8 34 12 32 16Z" fill="#4caf50" />
-                      <path d="M32 18C22 18 14 28 14 40C14 52 22 58 28 58C30 58 31 56 32 56C33 56 34 58 36 58C42 58 50 52 50 40C50 28 42 18 32 18Z" fill="#f44336" />
-                      <path d="M32 18C28 18 24 22 22 28C26 24 30 22 32 22C34 22 38 24 42 28C40 22 36 18 32 18Z" fill="#e53935" opacity="0.5" />
-                      <ellipse cx="26" cy="36" rx="3" ry="4" fill="#ef5350" opacity="0.4" />
-                    </svg>
-                  </>)}
-                  {brand.name === "Nordstrom" && null}
-                  {brand.name === "Nordstrom Rack" && (<>
-                    {/* Shirt */}
-                    <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
-                      <path d="M22 8L16 16L8 12L14 28V56H50V28L56 12L48 16L42 8H22Z" fill="#4a9eff" />
-                      <path d="M22 8L28 18H36L42 8" stroke="#3a8eef" strokeWidth="1" fill="none" />
-                      <path d="M28 18L32 22L36 18" stroke="#3a8eef" strokeWidth="1" fill="none" />
-                      <path d="M32 22V34" stroke="#3a8eef" strokeWidth="1" />
-                      <path d="M16 16L8 12L14 28" stroke="#3a8eef" strokeWidth="0.5" fill="none" />
-                      <path d="M48 16L56 12L50 28" stroke="#3a8eef" strokeWidth="0.5" fill="none" />
-                    </svg>
-                    {/* Pants */}
-                    <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
-                      <path d="M16 8H48V20L40 56H36L32 28L28 56H24L16 20V8Z" fill="#2962ff" />
-                      <path d="M16 8H48" stroke="#1e56e0" strokeWidth="2" />
-                      <path d="M32 8V28" stroke="#1e56e0" strokeWidth="0.5" />
-                      <path d="M16 8V20L24 56H28L32 28" stroke="#1e56e0" strokeWidth="0.5" fill="none" />
-                      <path d="M48 8V20L40 56H36L32 28" stroke="#1e56e0" strokeWidth="0.5" fill="none" />
-                      <rect x="20" y="10" width="4" height="2" rx="0.5" fill="#1e56e0" opacity="0.5" />
-                    </svg>
-                  </>)}
-                  {brand.name === "Best Buy" && (<>
-                    {/* TV */}
-                    <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
-                      <rect x="6" y="10" width="52" height="34" rx="3" fill="#1a1a1a" />
-                      <rect x="9" y="13" width="46" height="28" rx="1" fill="#2196f3" />
-                      <rect x="24" y="46" width="16" height="4" rx="1" fill="#333" />
-                      <rect x="18" y="50" width="28" height="3" rx="1.5" fill="#1a1a1a" />
-                      <path d="M14 22L24 30L14 38" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" opacity="0.4" />
-                    </svg>
-                    {/* Headphones */}
-                    <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
-                      <path d="M12 34C12 22 20 12 32 12C44 12 52 22 52 34" stroke="#ffc220" strokeWidth="4" fill="none" strokeLinecap="round" />
-                      <rect x="8" y="32" width="10" height="18" rx="5" fill="#ffc220" />
-                      <rect x="46" y="32" width="10" height="18" rx="5" fill="#ffc220" />
-                      <rect x="10" y="34" width="6" height="14" rx="3" fill="#ffd54f" />
-                      <rect x="48" y="34" width="6" height="14" rx="3" fill="#ffd54f" />
-                    </svg>
-                  </>)}
+                <div aria-hidden="true" className="pointer-events-none absolute -bottom-6 left-1/2 z-20 flex -translate-x-1/2 gap-1.5 opacity-0 transition-all duration-300 group-hover/brand:-bottom-9 group-hover/brand:opacity-100">
+                  {brand.icons.map((icon) => (
+                    <Image key={icon} src={`/brands/icons/${icon}.webp`} alt="" width={46} height={46} className="h-[46px] w-[46px] max-w-none drop-shadow-[0_6px_8px_rgba(0,0,0,0.45)]" />
+                  ))}
                 </div>
-                {brand.name === "Nordstrom" && (
-                  <div className="absolute -bottom-10 left-1/2 z-20 flex -translate-x-1/2 items-start gap-1 opacity-0 transition-all duration-300 group-hover/brand:opacity-100 group-hover/brand:-bottom-12">
-                    {/* Red high heel */}
-                    <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
-                      <path d="M10 42L20 18C21 15 24 14 26 16L34 28C36 31 40 34 46 34H56C58 34 60 36 60 38V42C60 44 58 46 56 46H10C8 46 8 42 10 42Z" fill="#e53935" />
-                      <path d="M20 18C21 15 24 14 26 16L32 26C30 28 26 26 24 24L20 18Z" fill="#ef5350" />
-                      <path d="M10 42H60V44C60 45 59 46 58 46H12C10 46 9 44 10 42Z" fill="#c62828" />
-                      <rect x="14" y="42" width="4" height="10" rx="1.5" fill="#c62828" />
-                      <path d="M46 34H56C58 34 60 36 60 38" stroke="#ef5350" strokeWidth="0.5" fill="none" />
-                    </svg>
-                    {/* Spring dress */}
-                    <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
-                      <path d="M28 6C28 6 30 4 32 4C34 4 36 6 36 6" stroke="#f8bbd0" strokeWidth="2" fill="none" strokeLinecap="round" />
-                      <path d="M26 8H38L40 16H24L26 8Z" fill="#fff9c4" />
-                      <path d="M24 16L16 48C16 48 20 54 32 54C44 54 48 48 48 48L40 16H24Z" fill="#fff9c4" />
-                      <path d="M16 48C16 48 20 54 32 54C44 54 48 48 48 48" stroke="#f0e68c" strokeWidth="0.5" fill="none" />
-                      <circle cx="28" cy="24" r="1.5" fill="#f48fb1" />
-                      <circle cx="36" cy="28" r="1.5" fill="#81c784" />
-                      <circle cx="30" cy="34" r="1.5" fill="#64b5f6" />
-                      <circle cx="38" cy="38" r="1.5" fill="#f48fb1" />
-                      <circle cx="26" cy="42" r="1.5" fill="#fff176" />
-                      <circle cx="34" cy="46" r="1.5" fill="#81c784" />
-                      <circle cx="40" cy="22" r="1" fill="#ce93d8" />
-                      <circle cx="24" cy="30" r="1" fill="#ffab91" />
-                      <circle cx="36" cy="50" r="1" fill="#64b5f6" />
-                    </svg>
-                  </div>
-                )}
                 <div
                   className="absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover/brand:opacity-100"
                   style={{ background: brand.hoverBg }}

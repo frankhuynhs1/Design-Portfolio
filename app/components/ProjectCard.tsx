@@ -5,41 +5,49 @@ import Link from "next/link";
 import Image from "next/image";
 import TransparentVideo from "./TransparentVideo";
 
+/**
+ * A metric whose number counts up each time it becomes visible. The finished number always holds its
+ * space (invisibly), so the pills never change width or wrap differently while it counts.
+ */
 function AnimatedTag({ text, visible }: { text: string; visible: boolean }) {
-  const [hasAnimated, setHasAnimated] = useState(false);
-  const [display, setDisplay] = useState(text);
-
-  const match = text.match(/^([↑↓]\s*\$?)([\d.]+)(%|k|M)(.*)$/);
+  const [, prefix, number, rest] = text.match(/^([↑↓]\s*\$?)([\d.]+)((?:%|k|M).*)$/) ?? [];
+  const [count, setCount] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!match) return;
-    if (!visible) {
-      setHasAnimated(false);
-      setDisplay(`${match[1]}0${match[3]}${match[4]}`);
-      return;
-    }
-    if (hasAnimated) return;
-    setHasAnimated(true);
-
-    const target = parseFloat(match[2]);
-    const decimals = match[2].split(".")[1]?.length || 0;
-    const startTime = performance.now();
+    if (!number || !visible || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const target = parseFloat(number);
+    const decimals = number.split(".")[1]?.length ?? 0;
     const duration = 1200;
+    let start = 0;
+    let raf = 0;
+    const tick = (now: number) => {
+      start ||= now;
+      const progress = Math.min((now - start) / duration, 1);
+      // Once finished, drop the moving number and show the real text underneath
+      setCount(progress < 1 ? (target * (1 - Math.pow(1 - progress, 3))).toFixed(decimals) : null);
+      if (progress < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    // Leaving mid-count stops it, so a quick re-hover never has two counts running at once
+    return () => cancelAnimationFrame(raf);
+  }, [number, visible]);
 
-    function tick(now: number) {
-      const elapsed = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      const current = eased * target;
-      setDisplay(`${match![1]}${current.toFixed(decimals)}${match![3]}${match![4]}`);
-      if (progress < 1) requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-  }, [visible]);
+  if (!number) return <>{text}</>;
 
-  if (!match) return <>{text}</>;
-
-  return <>{display}</>;
+  return (
+    <>
+      {prefix}
+      <span className="relative inline-block">
+        <span className={count === null ? "" : "opacity-0"}>{number}</span>
+        {count !== null && (
+          <span data-count aria-hidden="true" className="absolute right-0 top-0">
+            {count}
+          </span>
+        )}
+      </span>
+      {rest}
+    </>
+  );
 }
 
 export type ProjectCardVariant = "highlight" | "featured";
