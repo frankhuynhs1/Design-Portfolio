@@ -149,13 +149,52 @@ function ToolkitCycler() {
   );
 }
 
-const recentProjects: { title: string; tags: string[]; imageSrc?: string; videoSrc?: string; videoScale?: number }[] = [
-  { title: "Prescription Checkout", tags: ["Chewy • 2026"], videoSrc: "/highlights/prescription-reel-card.mp4" },
-  { title: "Pet Memorialization", tags: ["Chewy • 2026"], videoSrc: "/highlights/memorial-reel-card.mp4" },
-  { title: "Metro/City Landing Pages", tags: ["Chewy • 2026"], videoSrc: "/highlights/metro-pages-reel-card.mp4" },
-  { title: "Drop-off Appointments", tags: ["Chewy • 2026"], videoSrc: "/highlights/dropoff-reel-card.mp4" },
-  { title: "Pet Portal Records", tags: ["Chewy • 2025"], videoSrc: "/highlights/records-reel-card.mp4" },
-  { title: "See Similar", tags: ["Walmart • 2024"], videoSrc: "/highlights/see-similar-reel-card.mp4" },
+type Stamp = { value: string; label?: string; heart?: boolean };
+
+function HeartIcon({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 21s-8.5-5.3-10.2-10.6C.6 6.5 3.2 3 6.7 3 9 3 10.9 4.2 12 6c1.1-1.8 3-3 5.3-3 3.5 0 6.1 3.5 4.9 7.4C20.5 15.7 12 21 12 21z" />
+    </svg>
+  );
+}
+
+/** Green result stamp for a highlight card's corner. */
+function ResultStamp({ stamp, className = "" }: { stamp: Stamp; className?: string }) {
+  return (
+    <div data-stamp className={`rounded-lg border-2 border-emerald-400 bg-emerald-950/80 p-0.5 text-center text-emerald-300 ${className}`}>
+      <div className="rounded-[4px] border border-emerald-400/50 px-2.5 py-1">
+        <div className="flex items-center justify-center gap-1.5 text-lg font-bold leading-none">
+          {stamp.value}
+          {stamp.heart && <HeartIcon size={16} />}
+        </div>
+        {stamp.label && (
+          <div className="mt-1 whitespace-pre text-[10px] font-semibold uppercase leading-[1.15] tracking-wider">{stamp.label}</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** The same result on phones, as the gray chip the case study cards use. */
+function ResultChip({ stamp }: { stamp: Stamp }) {
+  return (
+    <div className="flex pb-4 pl-5 pr-2 sm:hidden">
+      <span data-chip className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs text-zinc-200">
+        {[stamp.value, stamp.label?.replace("\n", " ")].filter(Boolean).join(" ")}
+        {stamp.heart && <HeartIcon size={12} />}
+      </span>
+    </div>
+  );
+}
+
+const recentProjects: { title: string; tags: string[]; imageSrc?: string; videoSrc?: string; videoScale?: number; stamp?: Stamp }[] = [
+  { title: "Prescription Checkout", tags: ["Chewy • 2026"], videoSrc: "/highlights/prescription-reel-card.mp4", stamp: { value: "+$17.3M", label: "Annualized revenue" } },
+  { title: "Pet Memorialization", tags: ["Chewy • 2026"], videoSrc: "/highlights/memorial-reel-card.mp4", stamp: { value: "Priceless", heart: true } },
+  { title: "Metro/City Landing Pages", tags: ["Chewy • 2026"], videoSrc: "/highlights/metro-pages-reel-card.mp4", stamp: { value: "+542 bps", label: "Better booking\nstart rate" } },
+  { title: "Drop-off Appointments", tags: ["Chewy • 2026"], videoSrc: "/highlights/dropoff-reel-card.mp4", stamp: { value: "+2,000", label: "Appointment slots\nper month" } },
+  { title: "Pet Portal Records", tags: ["Chewy • 2025"], videoSrc: "/highlights/records-reel-card.mp4", stamp: { value: "+8%", label: "Download rate of\nmedical records" } },
+  { title: "See Similar", tags: ["Walmart • 2024"], videoSrc: "/highlights/see-similar-reel-card.mp4", stamp: { value: "+1.1%", label: "Conversion" } },
 ];
 
 const featuredProjects = [
@@ -523,7 +562,7 @@ export default function Home() {
         {recentProjects.map((project, i) => (
           <div
             key={i}
-            className="shrink-0 transition-transform duration-300 ease-out group-hover/carousel:scale-[0.96] hover:!scale-105"
+            className="relative shrink-0 transition-transform duration-300 ease-out group-hover/carousel:scale-[0.96] hover:!scale-105"
             onMouseEnter={() => setHoveredHighlight(i)}
             onMouseLeave={() => setHoveredHighlight(null)}
           >
@@ -535,6 +574,32 @@ export default function Home() {
               videoScale={project.videoScale}
               variant="highlight"
               playing={hoveredHighlight === null ? undefined : hoveredHighlight === i}
+              footer={project.stamp && <ResultChip stamp={project.stamp} />}
+            />
+            {/* Result stamp, pressed onto the card's top right corner on hover (mouse only). Phone-width cards
+                have no room beside the title, so they show a chip under the video instead. */}
+            {project.stamp && (
+              <div className="pointer-events-none absolute right-5 top-2 z-10 hidden h-[74px] items-center sm:flex">
+                <ResultStamp
+                  stamp={project.stamp}
+                  className={`ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${
+                    hoveredHighlight === i
+                      ? "scale-100 opacity-0 transition-all delay-150 duration-300 [@media(hover:hover)]:opacity-100"
+                      : "scale-150 opacity-0 transition-opacity duration-150"
+                  }`}
+                />
+              </div>
+            )}
+            {/* Scrim over the other cards while one is hovered. The short delay on fade-out stops a flash
+                when the mouse crosses the gap between cards; touch screens never show it. */}
+            <div
+              aria-hidden="true"
+              data-scrim
+              className={`pointer-events-none absolute inset-0 rounded-2xl bg-black/25 transition-opacity duration-300 ease-out ${
+                hoveredHighlight !== null && hoveredHighlight !== i
+                  ? "opacity-0 [@media(hover:hover)]:opacity-100"
+                  : "opacity-0 delay-100"
+              }`}
             />
           </div>
         ))}

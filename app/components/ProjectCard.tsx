@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import TransparentVideo from "./TransparentVideo";
@@ -66,6 +66,8 @@ export interface ProjectCardProps {
   metrics?: string[];
   variant?: ProjectCardVariant;
   playing?: boolean;
+  /** Extra content under the video. */
+  footer?: ReactNode;
 }
 
 export default function ProjectCard({
@@ -81,6 +83,7 @@ export default function ProjectCard({
   metrics = [],
   variant = "featured",
   playing,
+  footer,
 }: ProjectCardProps) {
   const isHighlight = variant === "highlight";
   const [hovered, setHovered] = useState(false);
@@ -171,6 +174,7 @@ export default function ProjectCard({
           )}
         </div>
       </div>
+      {footer}
       {!isHighlight && metrics.length > 0 && (
         <div className={`flex flex-1 flex-col gap-3 px-5 transition-all duration-300 max-h-40 opacity-100 pb-4 sm:max-h-0 sm:overflow-hidden sm:opacity-0 sm:pb-0 sm:group-hover/card:max-h-40 sm:group-hover/card:opacity-100 sm:group-hover/card:pb-4`}>
           <div className="flex flex-wrap justify-start gap-2 sm:justify-center">
