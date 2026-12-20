@@ -15,7 +15,9 @@ const SHOOTING_EVERY = 9;
 
 /** Comets (fired from the navbar button, or flung by dragging on the sky) */
 const COMET_SPEED = [700, 950]; // px/s
-const COMET_TAIL = 0.6; // tail length, in seconds of travel
+const COMET_TAIL = 0.85; // tail length, in seconds of travel
+const COMET_SPREAD = 92; // how far the tail fans out to each side at its far end, px
+const COMET_STREAMERS = 34; // fine wisps inside the tail
 const COMET_LIGHT = 300; // radius of the light it casts on the page, px
 /** How hard comets curve, in radians of turn per second (either direction, picked at random). */
 const COMET_CURVE = [0.6, 0.95];
@@ -28,15 +30,17 @@ const MIN_TURN = (30 * Math.PI) / 180;
 /** Slingshot: how far you drag before it counts as aiming, the pull for full power, and flung comet speeds. */
 const SLING_START = 12;
 const SLING_FULL = 240;
-/** Pulls weaker than this share of full power don't launch: the ember implodes and crumbles to dust. */
-const SLING_MIN = 0.3;
+/** Pulls weaker than this share of full power don't launch: the core implodes and crumbles to dust. */
+const SLING_MIN = 0.17;
 /** How long the implosion takes before it pops into dust, in seconds. */
 const IMPLODE_TIME = 0.38;
 const SLING_SPEED = [550, 1400];
 /** Flung comets curve gently so they still go where you aimed. */
 const SLING_CURVE = [0.25, 0.55];
-/** Things you can't start a slingshot from (links, buttons, text, cards, media…). */
-const NO_SLING = "a, button, input, textarea, select, label, video, img, p, h1, h2, h3, h4, h5, h6, li, span, article, [data-no-sling]";
+/** Things you can't start a slingshot from: links, buttons, cards, media, and body text so it can still be selected. */
+const NO_SLING = "a, button, input, textarea, select, label, video, img, p, li, article, [data-no-sling]";
+/** Comet glow is blended on a canvas this many times smaller, then drawn to the page as one image. */
+const GLOW_SCALE = 6;
 
 type Star = {
   x: number;
@@ -50,7 +54,9 @@ type Star = {
 };
 type Shooter = { x: number; y: number; vx: number; vy: number; life: number; max: number };
 type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number; heat: number };
-type Comet = { x: number; y: number; vx: number; vy: number; turn: number; turned: number; age: number; done: boolean; trail: { x: number; y: number; t: number }[] };
+type Comet = { x: number; y: number; vx: number; vy: number; turn: number; turned: number; age: number; done: boolean; trail: { x: number; y: number; t: number }[]; side: number; streamers: Streamer[] };
+/** One wisp of the tail: where it sits across the fan (-1 to 1), how far it reaches, and how it ripples. */
+type Streamer = { across: number; reach: number; width: number; alpha: number; wave: number; phase: number };
 type Sling = { ax: number; ay: number; px: number; py: number; aiming: boolean };
 type Implosion = { x: number; y: number; age: number; size: number };
 type Dust = { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number; shade: number };
@@ -60,9 +66,27 @@ const COLORS = ["255,255,255", "255,255,255", "255,255,255", "205,222,255", "180
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
+/** A soft round glow drawn once and stamped many times, which is far cheaper than a gradient per stamp. */
+const makeGlow = (rgb: string) => {
+  const size = 32; // stamped small, see GLOW_SCALE
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const g = c.getContext("2d", { willReadFrequently: true }); // kept off the GPU, see glowCtx
+  if (g) {
+    const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, `rgba(${rgb},1)`);
+    grad.addColorStop(0.25, `rgba(${rgb},0.6)`);
+    grad.addColorStop(0.55, `rgba(${rgb},0.18)`);
+    grad.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, size, size);
+  }
+  return c;
+};
+
 /**
  * Night sky behind the page: twinkling, gently drifting stars and the occasional shooting star.
- * Fiery comets light up the stars and grid as they pass: the navbar button fires one out of itself,
+ * Icy white comets light up the stars and grid as they pass: the navbar button fires one out of itself,
  * and pressing on empty sky and pulling back slingshots one wherever you aim.
  */
 /** How bright the stars are in subtle mode, compared with the home page. */
@@ -83,6 +107,30 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
     if (!canvas || !grid || !ctx) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const brightness = subtle ? SUBTLE_BRIGHTNESS : 1;
+
+    const glow = { white: makeGlow("255,255,255"), blue: makeGlow("135,170,225"), dust: makeGlow("215,212,200") };
+    // Each comet stamps 100+ glows a frame. Sent straight to the GPU, Chrome misplaces some when several
+    // comets fly at once (random one-frame flashes), so they're blended here on the CPU first.
+    const glowLayer = document.createElement("canvas");
+    const glowCtx = glowLayer.getContext("2d", { willReadFrequently: true });
+    if (!glowCtx) return;
+    const stamp = (img: HTMLCanvasElement, x: number, y: number, r: number, alpha: number) => {
+      glowCtx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      glowCtx.drawImage(img, x - r, y - r, r * 2, r * 2);
+    };
+
+    /** The same glow drawn straight on the page at full sharpness, for the few that make up a comet's head. */
+    const sharpGlow = (rgb: string, x: number, y: number, r: number, alpha: number) => {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${rgb},${alpha})`);
+      g.addColorStop(0.25, `rgba(${rgb},${0.6 * alpha})`);
+      g.addColorStop(0.55, `rgba(${rgb},${0.18 * alpha})`);
+      g.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    };
 
     let w = 0;
     let h = 0;
@@ -120,16 +168,35 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      glowLayer.width = Math.ceil(w / GLOW_SCALE);
+      glowLayer.height = Math.ceil(h / GLOW_SCALE);
+      glowCtx.setTransform(1 / GLOW_SCALE, 0, 0, 1 / GLOW_SCALE, 0, 0);
+      glowCtx.globalCompositeOperation = "lighter";
       const count = Math.min(MAX_STARS, Math.round((w * h) / DENSITY));
       stars = Array.from({ length: count }, makeStar);
     };
 
     const spawnComet = (x: number, y: number, heading: number, speed: number, turn: number) => {
-      comets.push({ x, y, vx: Math.cos(heading) * speed, vy: Math.sin(heading) * speed, turn, turned: 0, age: 0, done: false, trail: [] });
+      const streamers = Array.from({ length: COMET_STREAMERS }, (): Streamer => {
+        const across = rand(-1, 1);
+        return {
+          across,
+          reach: rand(0.45, 1) * (1 - 0.3 * Math.abs(across)), // the middle of the fan reaches furthest
+          width: rand(0.5, 2.6),
+          alpha: rand(0.06, 0.26) * (1 - 0.5 * Math.abs(across)),
+          wave: rand(4, 11),
+          phase: rand(0, Math.PI * 2),
+        };
+      });
+      comets.push({
+        x, y, vx: Math.cos(heading) * speed, vy: Math.sin(heading) * speed, turn, turned: 0, age: 0, done: false, trail: [],
+        side: Math.random() < 0.5 ? -1 : 1,
+        streamers,
+      });
       if (!raf) start();
     };
 
-    /** A puff of embers, e.g. where a comet ignites. */
+    /** A puff of ice grains, e.g. where a comet ignites. */
     const burst = (x: number, y: number, count: number, force: number) => {
       for (let i = 0; i < count; i++) {
         const a = Math.random() * Math.PI * 2;
@@ -181,6 +248,8 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
     };
     const onPointerMove = (e: PointerEvent) => {
       if (!sling) return;
+      // The release happened somewhere we couldn't see it (e.g. over another window): let go now
+      if (!(e.buttons & 1)) return endSling(true);
       sling.px = e.clientX;
       sling.py = e.clientY;
       if (!sling.aiming && Math.hypot(sling.px - sling.ax, sling.py - sling.ay) > SLING_START) {
@@ -192,6 +261,7 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
       }
     };
     const endSling = (fire: boolean) => {
+      if (sling && Math.hypot(sling.px - sling.ax, sling.py - sling.ay) > SLING_START) sling.aiming = true;
       if (sling?.aiming) {
         document.body.style.userSelect = "";
         document.body.style.webkitUserSelect = "";
@@ -203,7 +273,7 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
             spawnComet(sling.ax, sling.ay, Math.atan2(ny, nx), speed, turn);
             burst(sling.ax, sling.ay, Math.round(14 + power * 26), 160 + power * 220);
           } else {
-            // Not enough pull: the ember collapses in on itself, then crumbles to dust
+            // Not enough pull: the core collapses in on itself, then crumbles to dust
             implosions.push({ x: sling.ax, y: sling.ay, age: 0, size: 16 + power * 40 });
             for (let i = 0; i < 18; i++) {
               const a = Math.random() * Math.PI * 2;
@@ -225,8 +295,19 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
       }
       sling = null;
     };
-    const onPointerUp = () => endSling(true);
-    const onCancel = () => endSling(false);
+    const onPointerUp = (e: PointerEvent) => {
+      if (sling) {
+        // Use the exact release point, which can be further than the last move on a quick flick
+        sling.px = e.clientX;
+        sling.py = e.clientY;
+      }
+      endSling(true);
+    };
+    const onCancel = () => endSling(true);
+    // While pulling, stop the browser starting its own drag or text selection, which would swallow the release
+    const onNativeDrag = (e: Event) => {
+      if (sling) e.preventDefault();
+    };
 
     const draw = (dt: number) => {
       ctx.clearRect(0, 0, w, h);
@@ -311,6 +392,7 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
 
       // Comets
       ctx.globalCompositeOperation = "lighter";
+      if (comets.length) glowCtx.clearRect(0, 0, w + GLOW_SCALE, h + GLOW_SCALE);
       for (const c of comets) {
         if (c.done) continue;
         c.age += dt;
@@ -327,71 +409,89 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
         c.trail.unshift({ x: c.x, y: c.y, t: c.age });
         while (c.trail.length > 2 && c.age - c.trail[c.trail.length - 1].t > COMET_TAIL) c.trail.pop();
         const end = c.trail[c.trail.length - 1];
-        // Where the tail would end at full length (keeps the colour fade the same while it grows)
-        const tailLen = Math.hypot(c.vx, c.vy) * COMET_TAIL;
-        const ex = end.x - c.x;
-        const ey = end.y - c.y;
-        const el = Math.hypot(ex, ey) || 1;
-        const tx = c.x + (ex / el) * tailLen;
-        const ty = c.y + (ey / el) * tailLen;
         // Retire once the whole tail has left the screen
-        const off = (x: number, y: number) => x < -80 || x > w + 80 || y < -80 || y > h + 80;
+        const off = (x: number, y: number) => x < -120 || x > w + 120 || y < -120 || y > h + 120;
         if ((c.age > 0.3 && off(c.x, c.y) && off(end.x, end.y)) || c.age > COMET_MAX_AGE) {
           c.done = true;
           continue;
         }
         const ease = Math.min(1, c.age * 4);
-        // Fire flickers: a little random brightness wobble every frame
-        const flicker = 0.85 + Math.random() * 0.3;
+        const shimmer = 0.96 + 0.04 * Math.sin(c.age * 9);
 
-        // Warm firelight cast on the page around the head
-        const light = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, COMET_LIGHT);
-        light.addColorStop(0, `rgba(255,120,50,${0.2 * ease * flicker})`);
-        light.addColorStop(0.4, `rgba(220,50,20,${0.07 * ease * flicker})`);
-        light.addColorStop(1, "rgba(200,30,10,0)");
-        ctx.fillStyle = light;
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, COMET_LIGHT, 0, Math.PI * 2);
-        ctx.fill();
+        // Cool light cast on the page around the head
+        sharpGlow("135,170,225", c.x, c.y, COMET_LIGHT, 0.2 * ease * shimmer);
 
-        // Tail: burns from yellow-white at the head through orange to deep red, with a wide smoky glow
-        for (const [width, alpha] of [
-          [18, 0.14],
-          [7, 0.4],
-          [2.5, 0.95],
-        ] as const) {
-          const g = ctx.createLinearGradient(c.x, c.y, tx, ty);
-          g.addColorStop(0, `rgba(255,235,170,${alpha * ease * flicker})`);
-          g.addColorStop(0.15, `rgba(255,160,40,${alpha * 0.8 * ease * flicker})`);
-          g.addColorStop(0.45, `rgba(240,60,20,${alpha * 0.5 * ease})`);
-          g.addColorStop(1, "rgba(150,10,10,0)");
+        // Points along the flight path with their sideways direction, so the tail can fan out around the curve.
+        // u runs from 0 at the head to 1 at the full tail length.
+        // Sampled at even time steps (not per frame), so the gas stays smooth at any frame rate.
+        const spine: { x: number; y: number; nx: number; ny: number; u: number }[] = [];
+        const SAMPLES = 44;
+        const flown = Math.min(COMET_TAIL, c.age - end.t);
+        for (let i = 0, k = 0; i < SAMPLES; i++) {
+          const at = c.age - (flown * i) / (SAMPLES - 1);
+          while (k < c.trail.length - 2 && c.trail[k + 1].t > at) k++;
+          const a = c.trail[k];
+          const b = c.trail[Math.min(k + 1, c.trail.length - 1)];
+          const f = a.t > b.t ? Math.max(0, Math.min(1, (a.t - at) / (a.t - b.t))) : 0;
+          const len = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+          spine.push({
+            x: a.x + (b.x - a.x) * f,
+            y: a.y + (b.y - a.y) * f,
+            nx: -(a.y - b.y) / len,
+            ny: (a.x - b.x) / len,
+            u: (c.age - at) / COMET_TAIL,
+          });
+        }
+        const fan = (u: number) => 5 + COMET_SPREAD * Math.pow(u, 0.85);
+
+        // Gas: overlapping soft puffs that widen and thin out. One side is blue and long,
+        // the other a short, warmer veil of dust, like a real comet's two tails.
+        for (const pt of spine) {
+          const spread = fan(pt.u);
+          const fade = Math.pow(1 - pt.u, 1.5) * ease;
+          const sway = Math.sin(pt.u * 7 - c.age * 3) * spread * 0.18;
+          const blue = c.side * spread * 0.3 + sway;
+          stamp(glow.blue, pt.x + pt.nx * blue, pt.y + pt.ny * blue, 16 + spread * 0.95, 0.19 * fade);
+          stamp(glow.white, pt.x + pt.nx * sway, pt.y + pt.ny * sway, 10 + spread * 0.5, 0.15 * fade);
+          if (pt.u < 0.6) {
+            const veil = -c.side * spread * 0.65;
+            stamp(glow.dust, pt.x + pt.nx * veil, pt.y + pt.ny * veil, 14 + spread * 0.9, 0.09 * ease * (1 - pt.u / 0.6));
+          }
+        }
+
+        // Streamers: fine wisps that leave the head together, fan apart and ripple
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        const tailEnd = spine[spine.length - 1];
+        const tailLen = Math.max(1, Math.hypot(tailEnd.x - c.x, tailEnd.y - c.y));
+        for (const st of c.streamers) {
+          const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, tailLen * st.reach);
+          const alpha = st.alpha * ease;
+          g.addColorStop(0, `rgba(255,255,255,${alpha})`);
+          g.addColorStop(0.35, `rgba(215,230,255,${alpha * 0.7})`);
+          g.addColorStop(1, "rgba(130,165,225,0)");
           ctx.strokeStyle = g;
-          ctx.lineWidth = width * (0.9 + Math.random() * 0.2);
-          ctx.lineCap = "round";
-          ctx.lineJoin = "round";
+          ctx.lineWidth = st.width;
           ctx.beginPath();
           ctx.moveTo(c.x, c.y);
-          for (const pt of c.trail) ctx.lineTo(pt.x, pt.y);
+          for (const pt of spine) {
+            if (pt.u > st.reach) break;
+            const off = st.across * fan(pt.u) + Math.sin(pt.u * st.wave + st.phase - c.age * 2.5) * 20 * pt.u;
+            ctx.lineTo(pt.x + pt.nx * off, pt.y + pt.ny * off);
+          }
           ctx.stroke();
         }
 
-        // Head: white-hot core inside an orange fireball
-        const hr = 26 * flicker;
-        const head = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, hr);
-        head.addColorStop(0, `rgba(255,255,240,${ease})`);
-        head.addColorStop(0.2, `rgba(255,210,110,${0.85 * ease})`);
-        head.addColorStop(0.5, `rgba(255,90,30,${0.4 * ease})`);
-        head.addColorStop(1, "rgba(200,20,10,0)");
-        ctx.fillStyle = head;
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, hr, 0, Math.PI * 2);
-        ctx.fill();
+        // Head: a faint teal halo around a soft white coma and a bright core
+        sharpGlow("120,225,215", c.x, c.y, 50 * shimmer, 0.5 * ease);
+        sharpGlow("255,255,255", c.x, c.y, 27 * shimmer, 0.85 * ease);
+        sharpGlow("255,255,255", c.x, c.y, 11, ease);
 
-        // Shed sparks that drift off and fade
+        // Shed ice grains that drift off and fade
         const speed = Math.hypot(c.vx, c.vy);
         const nx = -c.vy / speed;
         const ny = c.vx / speed;
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; i < 2; i++) {
           const side = rand(-1, 1) * 55;
           sparks.push({
             x: c.x + rand(-4, 4),
@@ -400,10 +500,14 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
             vy: c.vy * rand(0.05, 0.2) + ny * side,
             life: 0,
             max: rand(0.5, 1.3),
-            r: rand(0.7, 2),
+            r: rand(0.5, 1.3),
             heat: Math.random(),
           });
         }
+      }
+      if (comets.length) {
+        // Default smoothing on purpose: "high" looks the same on soft glow but halves the frame rate
+        ctx.drawImage(glowLayer, 0, 0, glowLayer.width * GLOW_SCALE, glowLayer.height * GLOW_SCALE);
       }
       sparks = sparks.filter((p) => p.life < p.max);
       for (const p of sparks) {
@@ -412,17 +516,18 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
         p.y += p.vy * dt;
         p.vx *= 1 - 1.5 * dt;
         p.vy *= 1 - 1.5 * dt;
-        // Embers cool as they fade: yellow → orange → red
-        const a = 1 - p.life / p.max;
+        // Ice grains: white, turning pale blue as they fade
+        // Never below 0: a slow frame can overshoot the lifetime, and a negative size would crash the animation
+        const a = Math.max(0, 1 - p.life / p.max);
         const cool = Math.min(1, (1 - a) * 1.4 + p.heat * 0.3);
-        const g = Math.round(220 - 180 * cool);
-        const b = Math.round(120 - 110 * cool);
-        ctx.fillStyle = `rgba(255,${g},${b},${0.9 * a * (0.7 + Math.random() * 0.3)})`;
+        const g = Math.round(255 - 85 * cool);
+        const b = Math.round(255 - 45 * cool);
+        ctx.fillStyle = `rgba(${g},${b},255,${0.8 * a * (0.7 + Math.random() * 0.3)})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r * a + 0.2, 0, Math.PI * 2);
         ctx.fill();
       }
-      // Slingshot preview: a rubber band back to the cursor, a glowing ember that grows with the pull,
+      // Slingshot preview: a rubber band back to the cursor, a glowing core that grows with the pull,
       // and a dotted line showing where the comet will fly
       if (sling?.aiming) {
         const { power, nx, ny } = slingAim(sling);
@@ -431,7 +536,7 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
         const strength = weak ? 0.45 : 1;
         const flicker = weak ? 0.5 + Math.random() * 0.6 : 0.85 + Math.random() * 0.3;
         ctx.setLineDash([3, 6]);
-        ctx.strokeStyle = `rgba(255,150,80,${0.25 + power * 0.25})`;
+        ctx.strokeStyle = `rgba(170,200,245,${0.25 + power * 0.25})`;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(sling.ax, sling.ay);
@@ -440,8 +545,8 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
 
         const reach = 70 + power * 280;
         const aim = ctx.createLinearGradient(sling.ax, sling.ay, sling.ax + nx * reach, sling.ay + ny * reach);
-        aim.addColorStop(0, `rgba(255,190,110,${(0.5 + power * 0.4) * strength})`);
-        aim.addColorStop(1, "rgba(255,90,30,0)");
+        aim.addColorStop(0, `rgba(235,243,255,${(0.5 + power * 0.4) * strength})`);
+        aim.addColorStop(1, "rgba(150,185,240,0)");
         ctx.setLineDash([2, 10]);
         ctx.strokeStyle = aim;
         ctx.lineWidth = 2.5;
@@ -453,19 +558,19 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
         ctx.setLineDash([]);
 
         const er = (8 + power * 22) * flicker;
-        const ember = ctx.createRadialGradient(sling.ax, sling.ay, 0, sling.ax, sling.ay, er);
-        ember.addColorStop(0, `rgba(255,250,230,${0.95 * strength})`);
-        ember.addColorStop(0.3, `rgba(255,180,80,${(0.6 + power * 0.3) * strength})`);
-        ember.addColorStop(1, "rgba(220,40,10,0)");
-        ctx.fillStyle = ember;
+        const core = ctx.createRadialGradient(sling.ax, sling.ay, 0, sling.ax, sling.ay, er);
+        core.addColorStop(0, `rgba(255,255,255,${0.95 * strength})`);
+        core.addColorStop(0.3, `rgba(190,232,240,${(0.6 + power * 0.3) * strength})`);
+        core.addColorStop(1, "rgba(110,190,215,0)");
+        ctx.fillStyle = core;
         ctx.beginPath();
         ctx.arc(sling.ax, sling.ay, er, 0, Math.PI * 2);
         ctx.fill();
-        // A few sparks spit off the ember, more as the pull builds
+        // A few ice grains spit off the core, more as the pull builds
         if (Math.random() < (0.3 + power * 0.7) * strength) burst(sling.ax, sling.ay, 1, 40 + power * 80);
       }
 
-      // Fizzled shots: the ember shrinks to a hot point, then pops into a puff of dust
+      // Fizzled shots: the core shrinks to a hot point, then pops into a puff of dust
       implosions = implosions.filter((im) => im.age < IMPLODE_TIME + 0.35);
       for (const im of implosions) {
         const before = im.age;
@@ -476,9 +581,9 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
           const k = t < 0.25 ? 1 + 0.35 * (t / 0.25) : 1.35 * Math.pow(1 - (t - 0.25) / 0.75, 2);
           const r = Math.max(1, im.size * k);
           const g = ctx.createRadialGradient(im.x, im.y, 0, im.x, im.y, r);
-          g.addColorStop(0, `rgba(255,245,220,${0.9})`);
-          g.addColorStop(0.4, `rgba(255,150,60,${Math.min(0.85, 0.5 * k + 0.2)})`);
-          g.addColorStop(1, "rgba(200,40,10,0)");
+          g.addColorStop(0, `rgba(255,255,255,${0.9})`);
+          g.addColorStop(0.4, `rgba(180,228,240,${Math.min(0.85, 0.5 * k + 0.2)})`);
+          g.addColorStop(1, "rgba(110,190,215,0)");
           ctx.fillStyle = g;
           ctx.beginPath();
           ctx.arc(im.x, im.y, r, 0, Math.PI * 2);
@@ -494,7 +599,7 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
           }
           // A faint shockwave ring
           const p = (im.age - IMPLODE_TIME) / 0.35;
-          ctx.strokeStyle = `rgba(255,190,140,${0.35 * (1 - p)})`;
+          ctx.strokeStyle = `rgba(200,222,255,${0.35 * (1 - p)})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.arc(im.x, im.y, 4 + p * 36, 0, Math.PI * 2);
@@ -505,7 +610,7 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
       ctx.globalCompositeOperation = "source-over";
       comets = comets.filter((c) => !c.done);
 
-      // Dust from fizzled shots: dull grey-brown motes that drift apart, slow down and fade
+      // Dust from fizzled shots: dull blue-grey motes that drift apart, slow down and fade
       dust = dust.filter((d) => d.life < d.max);
       for (const d of dust) {
         d.life += dt;
@@ -513,9 +618,9 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
         d.y += d.vy * dt;
         d.vx *= 1 - 2.2 * dt;
         d.vy *= 1 - 2.2 * dt;
-        const a = 1 - d.life / d.max;
+        const a = Math.max(0, 1 - d.life / d.max);
         const c = Math.round(120 + d.shade * 60);
-        ctx.fillStyle = `rgba(${c},${c - 12},${c - 24},${0.7 * a})`;
+        ctx.fillStyle = `rgba(${c - 14},${c - 5},${c + 6},${0.7 * a})`;
         ctx.beginPath();
         ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
         ctx.fill();
@@ -556,7 +661,8 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onCancel);
-    window.addEventListener("blur", onCancel);
+    window.addEventListener("dragstart", onNativeDrag);
+    window.addEventListener("selectstart", onNativeDrag);
     return () => {
       window.removeEventListener("resize", onResize);
       window.removeEventListener(COMET_EVENT, fireFromButton);
@@ -564,7 +670,8 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onCancel);
-      window.removeEventListener("blur", onCancel);
+      window.removeEventListener("dragstart", onNativeDrag);
+      window.removeEventListener("selectstart", onNativeDrag);
       endSling(false);
       cancelAnimationFrame(raf);
     };

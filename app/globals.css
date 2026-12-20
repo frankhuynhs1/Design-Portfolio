@@ -127,30 +127,7 @@ h6 {
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 
-@keyframes grid-highlight-sweep {
-  0% {
-    -webkit-mask-position: -30% 0;
-    mask-position: -30% 0;
-    opacity: 0.15;
-  }
-  100% {
-    -webkit-mask-position: 130% 0;
-    mask-position: 130% 0;
-    opacity: 0;
-  }
-}
-
-.grid-highlight {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, white 40%, white 60%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, white 40%, white 60%, transparent 100%);
-  -webkit-mask-size: 30% 100%;
-  mask-size: 30% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  animation: grid-highlight-sweep 2.8s ease-out forwards;
-}
-
-/* Cursor spotlight: the grid brightens around the cursor while it moves (same look as the load shimmer) */
+/* Cursor spotlight: the grid brightens around the cursor while it moves */
 .grid-spotlight {
   background-image:
     linear-gradient(rgba(161,161,170,0.5) 1px, transparent 1px),
@@ -403,38 +380,78 @@ h6 {
 }
 .animate-grain { animation: grain-drift 0.8s steps(4) infinite; }
 
-@keyframes crumble-1 {
-  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-  100% { transform: translate(-30px, 60px) rotate(-25deg); opacity: 0; }
+/* Intro logo: trembles harder and harder while it heats up and glows (0.7s)... */
+@keyframes logo-tremble {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  10% { transform: translate(0.5px, -0.5px) rotate(0.4deg); }
+  20% { transform: translate(-0.8px, 0.4px) rotate(-0.6deg); }
+  30% { transform: translate(0.9px, 0.8px) rotate(0.8deg); }
+  40% { transform: translate(-1.2px, -0.8px) rotate(-1.1deg); }
+  50% { transform: translate(1.5px, -0.6px) rotate(1.4deg); }
+  60% { transform: translate(-1.6px, 1.2px) rotate(-1.7deg); }
+  70% { transform: translate(2px, 0.9px) rotate(2deg); }
+  80% { transform: translate(-2.2px, -1.4px) rotate(-2.3deg); }
+  90% { transform: translate(2.4px, -1px) rotate(2.5deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
 }
-@keyframes crumble-2 {
-  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-  100% { transform: translate(15px, 70px) rotate(18deg); opacity: 0; }
+/* ...then swells for a moment and collapses into a point (0.6s). Both are timed in page.tsx */
+@keyframes logo-implode {
+  0% { transform: scale(1) rotate(0deg); animation-timing-function: ease-out; }
+  28% { transform: scale(1.16) rotate(-8deg); animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.4); }
+  100% { transform: scale(0) rotate(160deg); }
 }
-@keyframes crumble-3 {
-  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-  100% { transform: translate(-20px, 50px) rotate(-35deg); opacity: 0; }
-}
-@keyframes crumble-4 {
-  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-  100% { transform: translate(25px, 55px) rotate(30deg); opacity: 0; }
-}
-@keyframes crumble-5 {
-  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-  100% { transform: translate(-10px, 75px) rotate(-15deg); opacity: 0; }
-}
-@keyframes crumble-6 {
-  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-  100% { transform: translate(30px, 45px) rotate(22deg); opacity: 0; }
+.logo-implode { position: relative; will-change: transform; animation: logo-tremble 0.7s linear forwards, logo-implode 0.6s 0.7s forwards; }
+
+/* A glowing copy of the logo that fades in on top. Only its opacity animates, so the glow is drawn once */
+@keyframes logo-glow { to { opacity: 1; } }
+.logo-glow {
+  position: absolute;
+  inset: 0;
+  background: url("/logo.svg") center / 100% 100% no-repeat;
+  filter: brightness(1.5) drop-shadow(0 0 6px rgba(255, 255, 255, 0.6)) drop-shadow(0 0 20px rgba(255, 255, 255, 0.7));
+  opacity: 0;
+  will-change: opacity;
+  animation: logo-glow 0.75s ease-in forwards;
 }
 
-.crumble-piece { position: absolute; top: 0; left: 0; width: 72px; height: 80px; }
-.crumble-1 { clip-path: polygon(0% 0%, 50% 0%, 30% 50%); animation: crumble-1 0.6s ease-in forwards; }
-.crumble-2 { clip-path: polygon(50% 0%, 100% 0%, 100% 40%, 60% 30%); animation: crumble-2 0.6s 0.03s ease-in forwards; }
-.crumble-3 { clip-path: polygon(0% 0%, 30% 50%, 0% 100%); animation: crumble-3 0.6s 0.06s ease-in forwards; }
-.crumble-4 { clip-path: polygon(100% 40%, 100% 100%, 55% 100%, 60% 30%); animation: crumble-4 0.6s 0.02s ease-in forwards; }
-.crumble-5 { clip-path: polygon(30% 50%, 60% 30%, 55% 100%, 25% 100%); animation: crumble-5 0.6s 0.05s ease-in forwards; }
-.crumble-6 { clip-path: polygon(0% 100%, 25% 100%, 55% 100%, 30% 50%); animation: crumble-6 0.6s 0.04s ease-in forwards; }
+@keyframes implode-streak {
+  0% { transform: rotate(var(--angle)) translateX(var(--from)) scaleX(0.4); opacity: 0; }
+  40% { opacity: 0.8; }
+  100% { transform: rotate(var(--angle)) translateX(0) scaleX(1); opacity: 0; }
+}
+.implode-streak {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(215, 235, 255, 0.9), transparent);
+  transform-origin: 0 50%;
+  opacity: 0;
+  animation: implode-streak 0.42s cubic-bezier(0.6, 0, 0.9, 0.5) forwards;
+}
+
+@keyframes implode-flash {
+  0% { transform: scale(0); opacity: 0; }
+  30% { transform: scale(0.5); opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+.implode-flash {
+  position: absolute;
+  left: calc(50% - 60px);
+  top: calc(50% - 60px);
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, rgba(255, 255, 255, 0.45) 18%, transparent 65%);
+  opacity: 0;
+  animation: implode-flash 0.45s 1.2s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-implode { animation: none; opacity: 0; transition: opacity 0.4s 0.7s; }
+  .implode-streak, .implode-flash { display: none; }
+}
 
 @keyframes bubble-wobble {
   0% { transform: rotate(0deg); }
@@ -502,8 +519,8 @@ h6 {
 /* The background grid, lit up around each comet as it passes (mask is set per frame from Starfield.tsx) */
 .comet-grid {
   background-image:
-    linear-gradient(rgba(255,120,70,0.55) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,120,70,0.55) 1px, transparent 1px);
+    linear-gradient(rgba(190,215,255,0.5) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(190,215,255,0.5) 1px, transparent 1px);
   background-size: 28px 28px;
   opacity: 0.4;
   -webkit-mask-image: linear-gradient(transparent, transparent);

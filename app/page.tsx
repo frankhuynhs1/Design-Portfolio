@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import Navbar from "./components/Navbar";
@@ -8,6 +8,7 @@ import ProjectCard from "./components/ProjectCard";
 import HighlightsCarousel from "./components/HighlightsCarousel";
 import CustomCursor from "./components/CustomCursor";
 import GridSpotlight from "./components/GridSpotlight";
+import GridRipple from "./components/GridRipple";
 import Starfield from "./components/Starfield";
 
 interface Droplet {
@@ -193,7 +194,10 @@ const brands = [
 export default function Home() {
   const [phase, setPhase] = useState(-1);
   const [loadCount, setLoadCount] = useState(0);
-  const [crumbling, setCrumbling] = useState(false);
+  const [imploding, setImploding] = useState(false);
+  const logoRef = useRef<HTMLDivElement>(null);
+  // Centre of the intro logo: the ripple bursts from here. Unset when the intro is skipped.
+  const [rippleOrigin, setRippleOrigin] = useState<{ x: number; y: number }>();
   const [copied, setCopied] = useState(false);
   const [hoveredHighlight, setHoveredHighlight] = useState<number | null>(null);
 
@@ -270,7 +274,8 @@ export default function Home() {
     const reloadFlag = sessionStorage.getItem("homeReload");
 
     if (reloadFlag) {
-      sessionStorage.removeItem("homeReload");
+      // Cleared just after, so React's double effect run in development still sees it and replays the intro
+      setTimeout(() => sessionStorage.removeItem("homeReload"), 0);
     } else if (played) {
       setPhase(3);
       return;
@@ -286,11 +291,16 @@ export default function Home() {
       if (progress < 1) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
-    const tCrumble = setTimeout(() => setCrumbling(true), 1300);
-    const t1 = setTimeout(() => setPhase(1), 1900);
-    const t2 = setTimeout(() => setPhase(2), 2700);
-    const t3 = setTimeout(() => { setPhase(3); sessionStorage.setItem("introPlayed", "1"); }, 3300);
-    return () => { clearTimeout(tCrumble); clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+    // Count and spin, tremble and glow (0.7s), implode (0.6s; both in .logo-implode), then ripple from that point, then the hero
+    const tImplode = setTimeout(() => {
+      const r = logoRef.current?.getBoundingClientRect();
+      if (r) setRippleOrigin({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+      setImploding(true);
+    }, 1300);
+    const t1 = setTimeout(() => setPhase(1), 2600);
+    const t2 = setTimeout(() => setPhase(2), 3300);
+    const t3 = setTimeout(() => { setPhase(3); sessionStorage.setItem("introPlayed", "1"); }, 3900);
+    return () => { clearTimeout(tImplode); clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, []);
 
   useEffect(() => {
@@ -310,28 +320,41 @@ export default function Home() {
       {/* Intro splash */}
       {phase >= 0 && phase < 3 && (
         <div
-          className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0a0a0a] transition-all duration-700 ${
+          className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0a0a0a] transition-opacity duration-300 ${
             phase >= 1 ? "opacity-0 pointer-events-none" : "opacity-100"
           }`}
         >
-          <div className="relative" style={{ width: 72, height: 80 }}>
-            <Image
-              src="/logo.svg"
-              alt="FH"
-              width={72}
-              height={80}
-              className={`opacity-80 transition-transform duration-500 ease-in-out ${
-                loadCount >= 100 ? "rotate-[360deg]" : "rotate-0"
-              } ${crumbling ? "invisible" : ""}`}
-              priority
-            />
-            {crumbling && [1, 2, 3, 4, 5, 6].map((n) => (
-              <img key={n} src="/logo.svg" alt="" width={72} height={80} className={`crumble-piece crumble-${n} opacity-80`} />
-            ))}
+          <div ref={logoRef} className="relative" style={{ width: 72, height: 80 }}>
+            <div className={imploding ? "logo-implode" : ""}>
+              <Image
+                src="/logo.svg"
+                alt="FH"
+                width={72}
+                height={80}
+                className={`opacity-80 transition-transform duration-500 ease-in-out ${
+                  loadCount >= 100 ? "rotate-[360deg]" : "rotate-0"
+                }`}
+                priority
+              />
+              {imploding && <span className="logo-glow" />}
+            </div>
+            {/* Streaks of light pulled into the logo as it collapses, then a flash where it vanishes */}
+            {imploding && (
+              <>
+                {Array.from({ length: 18 }, (_, i) => (
+                  <span
+                    key={i}
+                    className="implode-streak"
+                    style={{ "--angle": `${i * 20 + (i % 3) * 7}deg`, "--from": `${90 + ((i * 37) % 70)}px`, animationDelay: `${0.7 + (i % 5) * 0.035}s` } as React.CSSProperties}
+                  />
+                ))}
+                <span className="implode-flash" />
+              </>
+            )}
           </div>
           <span
-            className={`mt-4 tabular-nums text-sm font-medium tracking-widest text-zinc-500 transition-opacity duration-300 ${
-              phase >= 1 ? "opacity-0" : "opacity-100"
+            className={`mt-4 tabular-nums text-sm font-medium tracking-widest text-zinc-500 transition-opacity duration-200 ${
+              imploding ? "opacity-0" : "opacity-100"
             }`}
           >
             {loadCount}
@@ -349,18 +372,7 @@ export default function Home() {
           backgroundSize: "28px 28px",
         }}
       />
-      {phase >= 2 && (
-        <div
-          className="pointer-events-none fixed inset-0 z-0 grid-highlight"
-          style={{
-            backgroundImage: `
-              linear-gradient(rgba(161,161,170,0.5) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(161,161,170,0.5) 1px, transparent 1px)
-            `,
-            backgroundSize: "28px 28px",
-          }}
-        />
-      )}
+      {phase >= 1 && <GridRipple originX={rippleOrigin?.x} originY={rippleOrigin?.y} />}
       <Starfield visible={phase === -1 || phase >= 2} />
       <GridSpotlight />
       <div className={`transition-all duration-700 ${phase === -1 || phase >= 1 ? "opacity-100" : "opacity-0"}`}>
