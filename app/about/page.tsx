@@ -126,17 +126,21 @@ export default function About() {
               </div>
             </div>
 
-            <div className="shrink-0 pt-12 mx-auto w-full max-w-[360px] sm:pt-16 sm:max-w-[420px] md:max-w-[430px] md:pt-20">
-              <div className="rotate-2 rounded-2xl border border-zinc-700/40 bg-zinc-800/30 p-3 pb-14 shadow-[0_8px_30px_rgba(0,0,0,0.5)] backdrop-blur-sm transition-transform duration-300 hover:-rotate-1">
-                <div className="overflow-hidden rounded-xl">
-                  <Image
-                    src="/franklin.png"
-                    alt="Franklin Huynh"
-                    width={640}
-                    height={853}
-                    className="w-full"
-                    quality={90}
-                  />
+            <div className="shrink-0 pt-12 mx-auto w-full max-w-[360px] sm:pt-16 sm:max-w-[240px] md:max-w-[310px] md:pt-20 lg:max-w-[430px]">
+              <div className="group relative">
+                {/* Soft sky-and-grass glow picked up from the photo */}
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[3rem] sm:-inset-6 bg-[linear-gradient(170deg,#8fb4e8_10%,#c9b8f0_45%,#a9b45f_90%)] opacity-20 blur-3xl transition-opacity duration-500 group-hover:opacity-35" />
+                <div className="liquid-glass relative rotate-3 rounded-3xl p-3.5 pb-16 transition-transform duration-500 ease-out motion-safe:group-hover:-translate-y-1.5 motion-safe:group-hover:rotate-1 sm:p-4 sm:pb-20">
+                  <div className="overflow-hidden rounded-xl">
+                    <Image
+                      src="/franklin.png"
+                      alt="Franklin Huynh"
+                      width={640}
+                      height={853}
+                      className="w-full scale-[1.03]" // crops the dark corners baked into the file
+                      quality={90}
+                    />
+                  </div>
                 </div>
               </div>
             </div>

@@ -116,7 +116,7 @@ export default function Navbar() {
               />
             </Link>
           </div>
-          <div className="flex w-full items-center justify-center gap-4 sm:w-auto sm:gap-5">
+          <div className="flex w-full items-center justify-center gap-4 max-[359px]:gap-0 sm:w-auto sm:gap-5">
             {navLinks.map((link) =>
               "modal" in link && link.modal ? (
                 <button
@@ -137,7 +137,7 @@ export default function Navbar() {
                 <Link
                   key={link.label}
                   href={link.href}
-                  className="liquid-glass flex items-center justify-center gap-2.5 rounded-full px-6 py-3 text-[15px] font-medium text-white transition-all duration-300 hover:scale-105"
+                  className="liquid-glass flex items-center justify-center gap-2.5 rounded-full px-6 py-3 text-[15px] font-medium text-white max-[359px]:px-4 transition-all duration-300 hover:scale-105"
                 >
                   {link.icon}
                   {link.label}

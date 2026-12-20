@@ -291,18 +291,6 @@ h6 {
   100% { color: #ff6b6b; }
 }
 
-@keyframes map-dot-pulse {
-  0%, 100% { opacity: 0; }
-  20% { opacity: 0.35; }
-  50% { opacity: 0.2; }
-  80% { opacity: 0.08; }
-}
-
-.map-dot {
-  opacity: 0;
-  animation: map-dot-pulse 5s ease-in-out infinite;
-}
-
 /* Mall walking figure animations */
 @keyframes walk-bob {
   0%, 100% { transform: translateY(0px); }

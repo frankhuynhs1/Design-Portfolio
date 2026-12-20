@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import BrandIcon, { type BrandIconName } from "./components/BrandIcon";
 import Navbar from "./components/Navbar";
 import ProjectCard from "./components/ProjectCard";
 import HighlightsCarousel from "./components/HighlightsCarousel";
@@ -149,10 +150,10 @@ function ToolkitCycler() {
 }
 
 const recentProjects: { title: string; tags: string[]; imageSrc?: string; videoSrc?: string; videoScale?: number }[] = [
-  { title: "Metro/City Landing Pages", tags: ["Chewy • 2026"], videoSrc: "/highlights/metro-pages-mobile.mp4" },
-  { title: "Drop-off Appointments", tags: ["Chewy • 2026"], videoSrc: "/highlights/dropoff-cross-metro.mp4" },
-  { title: "Pet Portal Records", tags: ["Chewy • 2025"], videoSrc: "/highlights/records.mp4", videoScale: 0.97 },
-  { title: "See Similar", tags: ["Walmart • 2024"], videoSrc: "/highlights/see-similar.mp4" },
+  { title: "Metro/City Landing Pages", tags: ["Chewy • 2026"], videoSrc: "/highlights/metro-pages-reel-card.mp4" },
+  { title: "Drop-off Appointments", tags: ["Chewy • 2026"], videoSrc: "/highlights/dropoff-reel-card.mp4" },
+  { title: "Pet Portal Records", tags: ["Chewy • 2025"], videoSrc: "/highlights/records-reel-card.mp4" },
+  { title: "See Similar", tags: ["Walmart • 2024"], videoSrc: "/highlights/see-similar-reel-card.mp4" },
 ];
 
 const featuredProjects = [
@@ -166,9 +167,7 @@ const featuredProjects = [
       "↓ 1.8% session cart removal",
       "↑ 12.8% re-engagement",
     ],
-    videoSrc: "/highlights/comparison-walkthrough.mp4",
-    // This recording has a dark gray (not black) backdrop; a touch of contrast brings it down to the card colour
-    videoContrast: 1.045,
+    videoSrc: "/highlights/comparison-reel.mp4",
   },
   {
     title: "Stores & Services",
@@ -179,11 +178,11 @@ const featuredProjects = [
       "↑ 24k new alteration users (1 mo after launch)",
       "↑ $1.4M EBIT profitability over the year",
     ],
-    videoSrc: "/highlights/stores-services.mp4",
+    videoSrc: "/highlights/stores-services-reel.mp4",
   },
 ];
 
-const brands = [
+const brands: { name: string; icons: BrandIconName[]; logo: string; logoHover?: string; width: number; height: number; hoverBg: string }[] = [
   { name: "Chewy", icons: ["dog", "cat"], logo: "/brands/chewy.png", width: 85, height: 24, hoverBg: "#1C49C2" },
   { name: "Walmart", icons: ["bag", "apple"], logo: "/brands/walmart.png", width: 100, height: 22, hoverBg: "#0053E2" },
   { name: "Nordstrom", icons: ["heel", "dress"], logo: "/brands/nordstrom.png", width: 110, height: 20, hoverBg: "#000000" },
@@ -463,8 +462,12 @@ export default function Home() {
               >
                 {/* Hover icons */}
                 <div aria-hidden="true" className="pointer-events-none absolute -bottom-6 left-1/2 z-20 flex -translate-x-1/2 gap-1.5 opacity-0 transition-all duration-300 group-hover/brand:-bottom-9 group-hover/brand:opacity-100">
-                  {brand.icons.map((icon) => (
-                    <Image key={icon} src={`/brands/icons/${icon}.webp`} alt="" width={46} height={46} className="h-[46px] w-[46px] max-w-none drop-shadow-[0_6px_8px_rgba(0,0,0,0.45)]" />
+                  {brand.icons.map((icon, n) => (
+                    <BrandIcon
+                      key={icon}
+                      name={icon}
+                      className={`h-[58px] w-[58px] max-w-none scale-50 drop-shadow-[0_5px_7px_rgba(0,0,0,0.5)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/brand:scale-100 ${n === 0 ? "group-hover/brand:-rotate-6" : "delay-75 group-hover/brand:rotate-6"}`}
+                    />
                   ))}
                 </div>
                 <div
@@ -554,7 +557,6 @@ export default function Home() {
                   metrics={project.metrics}
                   videoSrc={(project as any).videoSrc}
                   imageSrc={(project as any).imageSrc}
-                  videoContrast={"videoContrast" in project ? project.videoContrast : undefined}
                   variant="featured"
                 />
               </div>

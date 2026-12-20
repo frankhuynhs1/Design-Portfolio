@@ -37,10 +37,7 @@ export default function CustomCursor() {
     };
   }, [visible]);
 
-  if (typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches) {
-    return null;
-  }
-
+  // On touch screens the listeners above never start, so this stays invisible. (Returning null there instead breaks hydration.)
   return (
     <div
       ref={cursorRef}

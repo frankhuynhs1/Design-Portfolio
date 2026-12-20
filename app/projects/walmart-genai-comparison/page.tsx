@@ -8,6 +8,10 @@ import CustomCursor from "../../components/CustomCursor";
 import Starfield from "../../components/Starfield";
 import GridSpotlight from "../../components/GridSpotlight";
 import ProjectCard from "../../components/ProjectCard";
+import LiveBackdrop from "../../components/LiveBackdrop";
+import { WalmartHero } from "../../components/ProjectHero";
+import ScrollReveal from "../../components/ScrollReveal";
+import TvWall from "../../components/TvWall";
 
 const metrics = [
   { prefix: "+", num: 2.62, suffix: "%", label: "Add to carts per visitor, indicating reduced friction in shopping decision" },
@@ -91,10 +95,10 @@ const teamMembers = [
 ];
 
 const concepts = [
-  { title: "Standard chart", desc: "Knowing that a chart is industry standard, we wanted to innovate beyond this concept", img: "/projects/walmart-genai/concept1-v2.png" },
-  { title: "Blog post", desc: "Although comprehensive, this design seemed too dense and resembled our item pages too closely", img: "/projects/walmart-genai/concept2.png" },
-  { title: "Input driven criteria", desc: "Data quality issues prevent us from leaning into asking for customer preferences", img: "/projects/walmart-genai/concept3.png" },
-  { title: "Summarized cards", desc: "Leadership loved the idea of summarizing crucial details for customers in one single viewport", img: "/projects/walmart-genai/concept4.png", favorite: true },
+  { title: "Standard chart", desc: "Knowing that a chart is industry standard, we wanted to innovate beyond this concept", img: "/projects/walmart-genai/concept-framed-1.webp" },
+  { title: "Blog post", desc: "Although comprehensive, this design seemed too dense and resembled our item pages too closely", img: "/projects/walmart-genai/concept-framed-2.webp" },
+  { title: "Input driven criteria", desc: "Data quality issues prevent us from leaning into asking for customer preferences", img: "/projects/walmart-genai/concept-framed-3.webp" },
+  { title: "Summarized cards", desc: "Leadership loved the idea of summarizing crucial details for customers in one single viewport", img: "/projects/walmart-genai/concept-framed-4.webp", favorite: true },
 ];
 
 const competitorCards = [
@@ -213,19 +217,11 @@ export default function WalmartGenAIComparison() {
       </main>
 
       <div className="relative z-10 w-full px-5 sm:px-10 lg:px-20">
-        <div className="overflow-hidden rounded-2xl border border-zinc-700/40">
-          <Image
-            src="/projects/walmart-comparison-ui.png"
-            alt="Walmart Generative AI Comparison tool – comparing 4 TVs side by side"
-            width={5976}
-            height={2802}
-            className="w-full"
-            quality={90}
-          />
-        </div>
+        <WalmartHero />
       </div>
 
       <main className="relative z-10 mx-auto max-w-4xl px-5 sm:px-6 lg:px-8">
+        <ScrollReveal>
 
         {/* Project Details */}
         <section className="py-10 sm:py-14">
@@ -254,7 +250,7 @@ export default function WalmartGenAIComparison() {
           <h2 className="text-2xl font-bold text-[#f5f5f5] sm:text-3xl">
             Publications on this work
           </h2>
-          <div className="mt-8 flex flex-col gap-6">
+          <div data-stagger className="mt-8 flex flex-col gap-6">
             <a
               href="https://corporate.walmart.com/news/2024/10/30/transforming-holiday-shopping-with-ai-at-walmart"
               target="_blank"
@@ -305,23 +301,16 @@ export default function WalmartGenAIComparison() {
           </p>
 
           <div className="mt-16 flex flex-col gap-10">
-            <div>
+            <div data-stagger>
               <h3 className="text-2xl font-bold text-[#f5f5f5] sm:text-3xl">Additionally, high consideration items make up 45% of shopping sessions across platforms</h3>
               <p className="mt-4 text-base leading-7 text-[#b3b3b3]">
                 Along with benchmarking studies and voice of the customer feedback, we&apos;ve seen comparing details between products being a huge pain point for customers.
               </p>
               <div className="mt-8">
-                <Image
-                  src="/projects/tv-comparison.png"
-                  alt="Three TVs side by side representing the comparison challenge"
-                  width={1536}
-                  height={1024}
-                  className="w-full rounded-2xl"
-                  quality={90}
-                />
+                <TvWall />
               </div>
             </div>
-            <div>
+            <div data-stagger>
               <h3 className="text-2xl font-bold text-[#f5f5f5] sm:text-3xl">Other competitors have a more dedicated way to store items on Search and compare</h3>
               <p className="mt-4 text-base leading-7 text-[#b3b3b3]">
                 We are lagging behind many competitors, who offer an easier way for their customers to compare items across many different categories.
@@ -385,7 +374,7 @@ export default function WalmartGenAIComparison() {
           <h2 className="mt-4 text-2xl font-bold text-[#f5f5f5] sm:text-3xl">
             Guiding principles for comparison
           </h2>
-          <div className="mt-8 grid gap-6 sm:grid-cols-2">
+          <div data-stagger className="mt-8 grid gap-6 sm:grid-cols-2">
             {principles.map((p, i) => (
               <div key={i} className="rounded-2xl bg-[#222222] p-6">
                 <h3 className="text-lg font-bold text-[#f5f5f5]">{p.title}</h3>
@@ -408,17 +397,22 @@ export default function WalmartGenAIComparison() {
           <h2 className="mt-4 text-2xl font-bold text-[#f5f5f5] sm:text-3xl">
             I explored several high level initial concepts
           </h2>
-          <div className="mt-8 grid gap-6 sm:grid-cols-2">
+          <div data-stagger className="mt-8 grid gap-6 sm:grid-cols-2">
             {concepts.map((c, i) => (
-              <div key={i} className="rounded-2xl bg-[#222222] p-6">
+              <div key={i} className="relative isolate flex flex-col overflow-hidden rounded-2xl bg-[#222222] p-6">
+                {c.favorite && (
+                  <div className="absolute inset-0 -z-10" style={{ maskImage: "linear-gradient(transparent 16%, #000 48%)", WebkitMaskImage: "linear-gradient(transparent 16%, #000 48%)" }}>
+                    <LiveBackdrop world="silk" />
+                  </div>
+                )}
                 <h3 className="flex items-center gap-2 text-lg font-bold text-[#f5f5f5]">
-                  {(c as any).favorite && <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none" className="text-red-400"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>}
+                  {c.favorite && <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none" className="text-red-400"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>}
                   {c.title}
                 </h3>
                 <p className="mt-2 text-base leading-7 text-[#b3b3b3]">{c.desc}</p>
                 {c.img && (
-                  <div className="mt-4 overflow-hidden rounded-xl">
-                    <Image src={c.img} alt={c.title} width={800} height={600} className="w-full" quality={90} />
+                  <div className="mt-auto pt-8">
+                    <Image src={c.img} alt={`${c.title} concept on a phone`} width={760} height={1556} sizes="260px" className="mx-auto w-[66%] max-w-[260px]" />
                   </div>
                 )}
               </div>
@@ -494,7 +488,7 @@ export default function WalmartGenAIComparison() {
           <p className="mt-4 text-base leading-7 text-[#b3b3b3]">
             <strong className="text-[#f5f5f5]">Responsibilities:</strong> Character limits, spacing, interaction, flow, error states, variants, AI-disclaimer with legal
           </p>
-          <div className="mt-8 flex w-full flex-col gap-4 sm:w-[85vw] sm:flex-row sm:items-start sm:gap-1">
+          <div data-stagger className="mt-8 flex w-full flex-col gap-4 sm:w-[85vw] sm:flex-row sm:items-start sm:gap-1">
             <div className="shrink-0 overflow-hidden rounded-xl">
               <Image src="/projects/walmart-genai/card-spec.png" alt="Dev handoff card spec" width={1920} height={1080} className="w-full sm:w-[480px]" quality={90} />
             </div>
@@ -513,7 +507,7 @@ export default function WalmartGenAIComparison() {
           <h2 className="mt-4 text-2xl font-bold text-[#f5f5f5] sm:text-3xl">
             Design impact
           </h2>
-          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
+          <div data-stagger className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
             {metrics.map((m, i) => (
               <div key={i} className="rounded-2xl bg-[#222222] p-5 sm:p-6">
                 <p className="text-2xl font-bold text-green-400 sm:text-3xl">
@@ -531,7 +525,7 @@ export default function WalmartGenAIComparison() {
           <h2 className="mt-4 text-2xl font-bold text-[#f5f5f5] sm:text-3xl">
             After iOS launch, we&apos;re scaling towards more platforms and touch-points: desktop and cart
           </h2>
-          <div className="relative left-1/2 -translate-x-1/2 mt-8 flex w-[85vw] flex-col gap-10">
+          <div data-stagger className="relative left-1/2 -translate-x-1/2 mt-8 flex w-[85vw] flex-col gap-10">
             <div className="overflow-hidden rounded-xl">
               <Image src="/projects/walmart-genai/desktop-v2.png" alt="Desktop experience" width={1920} height={1080} className="w-full" quality={90} />
             </div>
@@ -579,11 +573,12 @@ export default function WalmartGenAIComparison() {
               href="/projects/nordstrom-stores-services"
               tags={["Nordstrom • 2023"]}
               metrics={["↑ 1.6% conversion", "↑ 24k new alteration users (1 mo after launch)", "↑ $1.4M EBIT profitability over the year"]}
-              videoSrc="/highlights/stores-services.mp4"
+              videoSrc="/highlights/stores-services-reel.mp4"
               variant="featured"
             />
           </div>
         </section>
+        </ScrollReveal>
       </main>
 
       <footer className="relative z-10 -mt-2 py-6 sm:-mt-2 sm:py-8">
