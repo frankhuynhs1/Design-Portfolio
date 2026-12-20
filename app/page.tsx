@@ -463,12 +463,12 @@ export default function Home() {
                 className="group/brand relative flex h-[72px] w-[calc(33.333%-8px)] items-center justify-center rounded-2xl border border-zinc-700/40 bg-zinc-800/30 px-3 transition-all duration-300 hover:scale-105 hover:-rotate-2 sm:h-[96px] sm:w-auto sm:flex-1 sm:px-6"
               >
                 {/* Hover icons */}
-                <div aria-hidden="true" className="pointer-events-none absolute -bottom-6 left-1/2 z-20 flex -translate-x-1/2 gap-1.5 opacity-0 transition-all duration-300 group-hover/brand:-bottom-9 group-hover/brand:opacity-100">
+                <div aria-hidden="true" className="pointer-events-none absolute -bottom-4 left-1/2 z-20 flex -translate-x-1/2 gap-1 opacity-0 transition-all duration-300 group-hover/brand:-bottom-6.5 group-hover/brand:opacity-100">
                   {brand.icons.map((icon, n) => (
                     <BrandIcon
                       key={icon}
                       name={icon}
-                      className={`h-[58px] w-[58px] max-w-none scale-50 drop-shadow-[0_5px_7px_rgba(0,0,0,0.5)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/brand:scale-100 ${n === 0 ? "group-hover/brand:-rotate-6" : "delay-75 group-hover/brand:rotate-6"}`}
+                      className={`h-[42px] w-[42px] max-w-none scale-50 drop-shadow-[0_5px_7px_rgba(0,0,0,0.5)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/brand:scale-100 ${n === 0 ? "group-hover/brand:-rotate-6" : "delay-75 group-hover/brand:rotate-6"}`}
                     />
                   ))}
                 </div>
