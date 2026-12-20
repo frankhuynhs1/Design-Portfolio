@@ -150,6 +150,8 @@ function ToolkitCycler() {
 }
 
 const recentProjects: { title: string; tags: string[]; imageSrc?: string; videoSrc?: string; videoScale?: number }[] = [
+  { title: "Prescription Checkout", tags: ["Chewy • 2026"], videoSrc: "/highlights/prescription-reel-card.mp4" },
+  { title: "Pet Memorialization", tags: ["Chewy • 2026"], videoSrc: "/highlights/memorial-reel-card.mp4" },
   { title: "Metro/City Landing Pages", tags: ["Chewy • 2026"], videoSrc: "/highlights/metro-pages-reel-card.mp4" },
   { title: "Drop-off Appointments", tags: ["Chewy • 2026"], videoSrc: "/highlights/dropoff-reel-card.mp4" },
   { title: "Pet Portal Records", tags: ["Chewy • 2025"], videoSrc: "/highlights/records-reel-card.mp4" },
