@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 
 /** How far the glow reaches from the cursor, in px. */
 const RADIUS = 140;
+/** Must match the page's background grid so the lit lines sit exactly on it. */
+const CELL = 28;
 /** How quickly the glow catches up with the cursor (higher = snappier). */
 const FOLLOW = 10;
 /** How long after the cursor stops before the glow fades away, in ms. */
@@ -32,8 +34,12 @@ export default function GridSpotlight() {
       const k = 1 - Math.exp(-FOLLOW * dt);
       pos.x += (target.x - pos.x) * k;
       pos.y += (target.y - pos.y) * k;
-      el.style.setProperty("--spot-x", `${pos.x.toFixed(1)}px`);
-      el.style.setProperty("--spot-y", `${pos.y.toFixed(1)}px`);
+      // Only this small square moves and redraws, not the whole screen. The pattern shifts back by the same
+      // amount, so the lines stay put on the page's grid
+      const left = Math.round(pos.x) - RADIUS;
+      const top = Math.round(pos.y) - RADIUS;
+      el.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+      el.style.backgroundPosition = `${-(left % CELL)}px ${-(top % CELL)}px`;
       // Keep animating until the glow has caught up with the cursor
       raf = Math.abs(target.x - pos.x) + Math.abs(target.y - pos.y) > 0.5 ? requestAnimationFrame(tick) : 0;
     };
@@ -70,8 +76,8 @@ export default function GridSpotlight() {
     <div
       ref={ref}
       aria-hidden="true"
-      className="grid-spotlight pointer-events-none fixed inset-0 z-0"
-      style={{ "--spot-r": `${RADIUS}px` } as React.CSSProperties}
+      className="grid-spotlight pointer-events-none fixed left-0 top-0 z-0"
+      style={{ width: RADIUS * 2, height: RADIUS * 2 }}
     />
   );
 }

@@ -14,8 +14,8 @@ export default function CustomCursor() {
     function onMove(e: MouseEvent) {
       if (!visible) setVisible(true);
       if (cursorRef.current) {
-        cursorRef.current.style.left = `${e.clientX}px`;
-        cursorRef.current.style.top = `${e.clientY}px`;
+        // transform, not left/top: moving it then needs no layout work, so it keeps up with the mouse
+        cursorRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
       }
 
       const target = e.target as HTMLElement;
@@ -41,7 +41,7 @@ export default function CustomCursor() {
   return (
     <div
       ref={cursorRef}
-      className="pointer-events-none fixed z-[9999] -translate-x-1/2 -translate-y-1/2 transition-[width,height,opacity,border-color,background] duration-200"
+      className="pointer-events-none fixed left-0 top-0 z-[9999] will-change-transform -translate-x-1/2 -translate-y-1/2 transition-[width,height,opacity,border-color,background] duration-200"
       style={{
         width: hovering ? 44 : 28,
         height: hovering ? 44 : 28,

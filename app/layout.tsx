@@ -14,6 +14,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="font-sans">
+      <head>
+        {/* Fetch the font right away instead of after the styles, so text doesn't change shape */}
+        <link rel="preload" href="/fonts/AnthropicSans-Roman-Web.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
       <body className="antialiased">{children}</body>
     </html>
   );

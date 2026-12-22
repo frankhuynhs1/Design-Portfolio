@@ -14,6 +14,13 @@ interface TransparentVideoProps {
   videoStyle?: React.CSSProperties;
 }
 
+/** The exact HEVC flavour the reels are saved in, so a browser can tell up front whether it can play them. */
+const HEVC = "hvc1.1.6.L150.B0";
+
+/**
+ * A looping reel. Next to each `name.mp4` live a smaller `name.hevc.mp4` and a still `name.webp` that shows
+ * until the video is ready.
+ */
 export default function TransparentVideo({
   src,
   bgColor = [50, 50, 50],
@@ -25,10 +32,10 @@ export default function TransparentVideo({
 }: TransparentVideoProps & { playing?: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const visibleRef = useRef(false);
   const playingRef = useRef(playing);
-  playingRef.current = playing;
   const [nearViewport, setNearViewport] = useState(false);
+  // Some devices say they can play the smaller file and then can't; those switch to the regular one
+  const [smallFailed, setSmallFailed] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -47,43 +54,42 @@ export default function TransparentVideo({
     return () => lazyObserver.disconnect();
   }, []);
 
+  // Play only while on screen and not held by another card. Everything here reacts to a change; nothing runs per frame.
+  const syncRef = useRef(() => {});
   useEffect(() => {
-    if (!nearViewport) return;
     const video = videoRef.current;
     const container = containerRef.current;
-    if (!video || !container) return;
+    if (!nearViewport || !video || !container) return;
 
-    const visObserver = new IntersectionObserver(
-      ([entry]) => { visibleRef.current = entry.isIntersecting; },
-      { threshold: 0 }
-    );
+    let visible = false;
+    const sync = () => {
+      if (visible && playingRef.current !== false) {
+        if (video.paused) video.play().catch(() => {});
+      } else if (!video.paused) video.pause();
+    };
+    syncRef.current = sync;
+
+    const visObserver = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
     visObserver.observe(container);
-
-    let raf = 0;
-    function tick() {
-      raf = requestAnimationFrame(tick);
-      if (!video) return;
-
-      if (playingRef.current === false) {
-        if (!video.paused) video.pause();
-        return;
-      }
-
-      if (!visibleRef.current) {
-        if (!video.paused) video.pause();
-        return;
-      }
-
-      if (video.paused) video.play().catch(() => {});
-    }
-
-    raf = requestAnimationFrame(tick);
+    // `autoPlay` can start it after we've decided it should wait
+    video.addEventListener("playing", sync);
+    // Phones saving battery refuse to play until the visitor touches the page, so ask again then
+    document.addEventListener("touchend", sync, { passive: true });
+    document.addEventListener("visibilitychange", sync);
 
     return () => {
+      syncRef.current = () => {};
       visObserver.disconnect();
-      cancelAnimationFrame(raf);
+      video.removeEventListener("playing", sync);
+      document.removeEventListener("touchend", sync);
+      document.removeEventListener("visibilitychange", sync);
     };
-  }, [nearViewport]);
+  }, [nearViewport, smallFailed]);
+
+  useEffect(() => {
+    playingRef.current = playing;
+    syncRef.current();
+  }, [playing]);
 
   const bg = canvasBg || `rgb(${bgColor[0]},${bgColor[1]},${bgColor[2]})`;
 
@@ -91,20 +97,26 @@ export default function TransparentVideo({
     <div
       ref={containerRef}
       className={className}
-      style={{ ...style, background: bg, isolation: "isolate" }}
+      style={{ ...style, background: bg }}
     >
       {nearViewport && (
         <video
+          key={smallFailed ? "regular" : "small"}
           ref={videoRef}
-          src={src}
+          onError={(e) => { if (e.currentTarget.error) setSmallFailed(true); }}
+          poster={src.replace(/\.mp4$/, ".webp")}
           autoPlay
           loop
           muted
           playsInline
           preload="metadata"
           className="rounded-xl"
-          style={{ ...videoStyle, mixBlendMode: "lighten" }}
-        />
+          style={videoStyle}
+        >
+          {/* Same picture at about half the size, for browsers that can play it */}
+          {!smallFailed && <source src={src.replace(/\.mp4$/, ".hevc.mp4")} type={`video/mp4; codecs="${HEVC}"`} />}
+          <source src={src} type="video/mp4" />
+        </video>
       )}
     </div>
   );

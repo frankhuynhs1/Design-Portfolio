@@ -27,6 +27,7 @@ const WORLDS: Record<"silk" | "arcade", Palette[]> = {
 const HOLD = 6; // seconds a palette stays
 const SWEEP = 3; // seconds the next one takes to wash across
 const MAX_PIXELS = 1_300_000;
+const FRAME = 0.03; // seconds between drawings: slow light looks the same at about 30 a second, for half the work
 
 const VERT = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
 const HEAD = `precision highp float;
@@ -116,8 +117,10 @@ export default function LiveBackdrop({ world, className = "" }: { world: "silk" 
     };
     setup();
 
+    let drawnAt = -1;
     const draw = (s: StageState) => {
-      if (!ready) return;
+      if (!ready || (!still && s.time - drawnAt < FRAME)) return;
+      drawnAt = s.time;
       const cw = host.clientWidth, ch = host.clientHeight;
       if (!cw || !ch) return;
       const scale = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(MAX_PIXELS / (cw * ch)));

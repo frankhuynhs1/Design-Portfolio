@@ -41,6 +41,10 @@ const SLING_CURVE = [0.25, 0.55];
 const NO_SLING = "a, button, input, textarea, select, label, video, img, p, li, article, [data-no-sling]";
 /** Comet glow is blended on a canvas this many times smaller, then drawn to the page as one image. */
 const GLOW_SCALE = 6;
+/** The drifting stars redraw about 30 times a second: they move so slowly that more only costs battery. */
+const CALM_FRAME_MS = 30;
+/** The stars hold still until this long after the last scroll, leaving the browser free to scroll smoothly. */
+const SCROLL_REST_MS = 120;
 
 type Star = {
   x: number;
@@ -51,6 +55,8 @@ type Star = {
   twinkle: number; // twinkle speed, rad/s
   phase: number;
   color: string;
+  /** The soft halo around bigger stars, made once and reused every frame. */
+  halo?: CanvasGradient;
 };
 type Shooter = { x: number; y: number; vx: number; vy: number; life: number; max: number };
 type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number; heat: number };
@@ -147,6 +153,9 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
     let nextShot = rand(3, 3 + SHOOTING_EVERY);
     let raf = 0;
     let last = 0;
+    let scrolledAt = -Infinity;
+    let gridLit = false;
+    let dpr = 1;
     let t = 0;
 
     const makeStar = (): Star => {
@@ -169,7 +178,7 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
       if (newW === w && newH === h) return;
       // On touch screens a height-only change is the address bar sliding in or out, so keep the same stars
       const keepStars = touch && newW === w;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = newW;
       h = newH;
       canvas.width = Math.round(w * dpr);
@@ -347,19 +356,27 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
         const r = s.r * (1 + boost * 0.8);
 
         if (r > 1.1) {
-          const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, r * 5);
-          g.addColorStop(0, `rgba(${s.color},${a * 0.35})`);
-          g.addColorStop(1, `rgba(${s.color},0)`);
-          ctx.fillStyle = g;
+          if (!s.halo) {
+            s.halo = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+            s.halo.addColorStop(0, `rgba(${s.color},0.35)`);
+            s.halo.addColorStop(1, `rgba(${s.color},0)`);
+          }
+          const size = dpr * r * 5;
+          ctx.setTransform(size, 0, 0, size, s.x * dpr, s.y * dpr);
+          ctx.globalAlpha = a;
+          ctx.fillStyle = s.halo;
           ctx.beginPath();
-          ctx.arc(s.x, s.y, r * 5, 0, Math.PI * 2);
+          ctx.arc(0, 0, 1, 0, Math.PI * 2);
           ctx.fill();
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
-        ctx.fillStyle = `rgba(${s.color},${a})`;
+        ctx.globalAlpha = a;
+        ctx.fillStyle = `rgb(${s.color})`;
         ctx.beginPath();
         ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
         ctx.fill();
       }
+      ctx.globalAlpha = 1;
 
       if (reduceMotion) return;
 
@@ -634,17 +651,31 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
         ctx.fill();
       }
 
-      // Light up the background grid around each comet
-      const mask = comets.length
-        ? comets
-            .map((c) => `radial-gradient(circle ${COMET_LIGHT}px at ${c.x.toFixed(0)}px ${c.y.toFixed(0)}px, #000, rgba(0,0,0,0.35) 45%, transparent 100%)`)
-            .join(", ")
-        : "linear-gradient(transparent, transparent)";
-      grid.style.maskImage = mask;
-      grid.style.webkitMaskImage = mask;
+      // Light up the background grid around each comet. With none flying the layer is off, so it costs nothing
+      if (comets.length) {
+        const mask = comets
+          .map((c) => `radial-gradient(circle ${COMET_LIGHT}px at ${c.x.toFixed(0)}px ${c.y.toFixed(0)}px, #000, rgba(0,0,0,0.35) 45%, transparent 100%)`)
+          .join(", ");
+        grid.style.maskImage = mask;
+        grid.style.webkitMaskImage = mask;
+      }
+      if (gridLit !== comets.length > 0) {
+        gridLit = comets.length > 0;
+        grid.style.display = gridLit ? "block" : "none";
+      }
     };
 
     const tick = (now: number) => {
+      // Only the ambient stars are showing: draw less often, and not at all mid-scroll
+      const calm = !comets.length && !sparks.length && !shooters.length && !implosions.length && !dust.length && !sling?.aiming;
+      if (calm && last) {
+        const scrolling = now - scrolledAt < SCROLL_REST_MS;
+        if (scrolling) last = now;
+        if (scrolling || now - last < CALM_FRAME_MS) {
+          raf = requestAnimationFrame(tick);
+          return;
+        }
+      }
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
       t += dt;
@@ -661,9 +692,12 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
     start();
     const onResize = () => {
       resize();
+      last = 0; // resizing wipes the canvas, so redraw on the very next frame
       if (!raf) start();
     };
+    const onScroll = () => { scrolledAt = performance.now(); };
     window.addEventListener("resize", onResize);
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener(COMET_EVENT, fireFromButton);
     window.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointermove", onPointerMove);
@@ -673,6 +707,7 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
     window.addEventListener("selectstart", onNativeDrag);
     return () => {
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener(COMET_EVENT, fireFromButton);
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
@@ -689,7 +724,7 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
     // As tall as the screen with the address bar hidden (lvh), so the sky doesn't resize while scrolling
     <div aria-hidden="true" className={`starfield pointer-events-none fixed inset-x-0 top-0 z-0 h-lvh ${visible ? "is-on" : ""}`}>
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
-      <div ref={gridRef} className="comet-grid absolute inset-0" />
+      <div ref={gridRef} className="comet-grid absolute inset-0 hidden" />
     </div>
   );
 }

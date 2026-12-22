@@ -306,19 +306,18 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const played = sessionStorage.getItem("introPlayed");
-    const reloadFlag = sessionStorage.getItem("homeReload");
-
-    if (reloadFlag) {
-      // Cleared just after, so React's double effect run in development still sees it and replays the intro
-      setTimeout(() => sessionStorage.removeItem("homeReload"), 0);
-    } else if (played) {
+    // Once per visit: refreshing or coming back from another page goes straight to the content
+    // On a slow connection the page can be readable well before this runs; don't cover it back up
+    const firstPaint = performance.getEntriesByName("first-contentful-paint")[0];
+    const alreadyReading = firstPaint && performance.now() - firstPaint.startTime > 500;
+    if (alreadyReading) sessionStorage.setItem("introPlayed", "1");
+    if (alreadyReading || sessionStorage.getItem("introPlayed")) {
       setPhase(3);
       return;
     }
     setPhase(0);
     const start = performance.now();
-    const countDuration = 780;
+    const countDuration = 350;
     const tick = () => {
       const elapsed = performance.now() - start;
       const progress = Math.min(elapsed / countDuration, 1);
@@ -327,25 +326,26 @@ export default function Home() {
       if (progress < 1) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
-    // Count and spin, tremble and glow (0.7s), implode (0.6s; both in .logo-implode), then ripple from that point, then the hero
+    // Count and spin, tremble and glow (0.3s), implode (0.4s; both in .logo-implode), then ripple from that point, then the hero
     const tImplode = setTimeout(() => {
       const r = logoRef.current?.getBoundingClientRect();
       if (r) setRippleOrigin({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
       setImploding(true);
-    }, 1300);
-    const t1 = setTimeout(() => setPhase(1), 2600);
-    const t2 = setTimeout(() => setPhase(2), 3300);
-    const t3 = setTimeout(() => { setPhase(3); sessionStorage.setItem("introPlayed", "1"); }, 3900);
-    return () => { clearTimeout(tImplode); clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+    }, 600);
+    // The logo moves things on itself when it has collapsed; this is for reduced motion, where it only fades
+    const tFallback = setTimeout(() => setPhase((p) => Math.max(p, 1)), 1700);
+    return () => { clearTimeout(tImplode); clearTimeout(tFallback); };
   }, []);
 
+  // The logo is gone: the ripple is running, so bring the hero in behind it and clear the intro away
+  const introOver = phase >= 1;
   useEffect(() => {
-    function onBeforeUnload() {
-      sessionStorage.setItem("homeReload", "1");
-    }
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, []);
+    if (!introOver) return;
+    sessionStorage.setItem("introPlayed", "1");
+    const hero = setTimeout(() => setPhase((p) => Math.max(p, 2)), 150);
+    const clear = setTimeout(() => setPhase(3), 650);
+    return () => { clearTimeout(hero); clearTimeout(clear); };
+  }, [introOver]);
 
   return (
     <div className="relative min-h-screen bg-[#0a0a0a] font-sans text-zinc-100">
@@ -361,13 +361,16 @@ export default function Home() {
           }`}
         >
           <div ref={logoRef} className="relative" style={{ width: 72, height: 80 }}>
-            <div className={imploding ? "logo-implode" : ""}>
+            <div
+              className={imploding ? "logo-implode" : ""}
+              onAnimationEnd={(e) => { if (e.animationName === "logo-implode") setPhase((p) => Math.max(p, 1)); }}
+            >
               <Image
                 src="/logo.svg"
                 alt="FH"
                 width={72}
                 height={80}
-                className={`opacity-80 transition-transform duration-500 ease-in-out ${
+                className={`opacity-80 transition-transform duration-300 ease-in-out ${
                   loadCount >= 100 ? "rotate-[360deg]" : "rotate-0"
                 }`}
                 priority
@@ -381,7 +384,7 @@ export default function Home() {
                   <span
                     key={i}
                     className="implode-streak"
-                    style={{ "--angle": `${i * 20 + (i % 3) * 7}deg`, "--from": `${90 + ((i * 37) % 70)}px`, animationDelay: `${0.7 + (i % 5) * 0.035}s` } as React.CSSProperties}
+                    style={{ "--angle": `${i * 20 + (i % 3) * 7}deg`, "--from": `${90 + ((i * 37) % 70)}px`, animationDelay: `${0.3 + (i % 5) * 0.025}s` } as React.CSSProperties}
                   />
                 ))}
                 <span className="implode-flash" />
@@ -428,7 +431,8 @@ export default function Home() {
                   key={i}
                   className={phase >= 2 ? "skeleton-letter" : "text-transparent"}
                   style={{
-                    animationDelay: phase >= 2 ? `${i * 0.06}s` : undefined,
+                    animationDelay: phase >= 2 ? `${i * 0.03}s` : undefined,
+                    animationDuration: phase >= 2 ? "1.1s" : undefined,
                     minWidth: char === " " ? "0.3em" : undefined,
                   }}
                 >

@@ -9,6 +9,7 @@ export default function TvWall() {
   const ref = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);
+  const [smallFailed, setSmallFailed] = useState(false);
   useStage(ref);
 
   useEffect(() => {
@@ -30,7 +31,11 @@ export default function TvWall() {
     <div ref={ref} role="img" aria-label="A shopper facing a towering wall of TVs, each with its own specs and price" className="relative aspect-[3/2] overflow-clip rounded-2xl bg-black">
       <div className="absolute inset-0" style={{ transform: "translate3d(calc(var(--mx, 0) * -8px), calc((var(--travel, 0.5) - 0.5) * 7%), 0) scale(1.09)" }}>
         <Image src="/projects/walmart-genai/tv-wall.webp" alt="" fill sizes="(min-width: 896px) 832px, 100vw" className="object-cover" />
-        {near && <video ref={videoRef} src="/projects/walmart-genai/tv-wall.mp4" autoPlay loop muted playsInline preload="auto" className="absolute inset-0 h-full w-full object-cover" />}
+        {near && <video key={smallFailed ? "regular" : "small"} ref={videoRef} onError={(e) => { if (e.currentTarget.error) setSmallFailed(true); }} autoPlay loop muted playsInline preload="auto" className="absolute inset-0 h-full w-full object-cover">
+          {/* Same picture at about half the size, for browsers that can play it */}
+          {!smallFailed && <source src="/projects/walmart-genai/tv-wall.hevc.mp4" type={'video/mp4; codecs="hvc1.1.6.L123.B0"'} />}
+          <source src="/projects/walmart-genai/tv-wall.mp4" type="video/mp4" />
+        </video>}
       </div>
       <div className="absolute left-1/2 top-[27%] w-[26%] -translate-x-1/2">
         <Image

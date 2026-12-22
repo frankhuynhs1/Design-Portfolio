@@ -29,7 +29,12 @@ export function useStage(ref: RefObject<HTMLElement | null>, onFrame?: (s: Stage
     const el = ref.current;
     if (!el) return;
     const s: StageState = { time: 0, enter: 1, travel: 0.5, mx: 0, my: 0 };
+    let written = "";
     const write = () => {
+      // Setting these restyles everything inside the stage, so skip it when nothing moved
+      const now = [s.enter, s.travel, s.mx, s.my].map((v) => v.toFixed(4)).join();
+      if (now === written) return;
+      written = now;
       el.style.setProperty("--enter", s.enter.toFixed(4));
       el.style.setProperty("--travel", s.travel.toFixed(4));
       el.style.setProperty("--mx", s.mx.toFixed(4));
