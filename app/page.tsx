@@ -186,7 +186,8 @@ function ResultChip({ stamp }: { stamp: Stamp }) {
 
 const recentProjects: { title: string; tags: string[]; imageSrc?: string; videoSrc?: string; videoScale?: number; stamp?: Stamp }[] = [
   { title: "Prescription Checkout", tags: ["Chewy • 2026"], videoSrc: "/highlights/prescription-reel-card.mp4", stamp: { value: "+$17.3M", label: "Annualized revenue" } },
-  { title: "Pet Memorialization", tags: ["Chewy • 2026"], videoSrc: "/highlights/memorial-reel-card.mp4", stamp: { value: "Priceless", heart: true } },
+  // Hidden for now. Uncomment the next line to bring it back.
+  // { title: "Pet Memorialization", tags: ["Chewy • 2026"], videoSrc: "/highlights/memorial-reel-card.mp4", stamp: { value: "Priceless", heart: true } },
   { title: "Metro/City Landing Pages", tags: ["Chewy • 2026"], videoSrc: "/highlights/metro-pages-reel-card.mp4", stamp: { value: "+542 bps", label: "Better booking\nstart rate" } },
   { title: "Drop-off Appointments", tags: ["Chewy • 2026"], videoSrc: "/highlights/dropoff-reel-card.mp4", stamp: { value: "+2,000", label: "Appointment slots\nper month" } },
   { title: "Pet Portal Records", tags: ["Chewy • 2025"], videoSrc: "/highlights/records-reel-card.mp4", stamp: { value: "+8%", label: "Download rate of\nmedical records" } },
