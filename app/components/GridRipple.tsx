@@ -18,14 +18,16 @@ const GLOW_OPACITY = 0.07;
 /** The ring fades out this many widths from its centre line; nothing beyond that is worked out or drawn. */
 const REACH = 2.4;
 /** Most pixels the canvas may use. Very large screens draw a touch softer, which motion hides, to stay smooth. */
-const MAX_PIXELS = 6_000_000;
+const MAX_PIXELS = 3_000_000;
+/** Once the visitor starts scrolling the ring bows out over this long, ms, leaving the whole frame to the scroll. */
+const BOW_OUT = 160;
 
 /** Line brightness is rounded to this many levels so each level can be drawn in one go. */
 const LEVELS = 12;
 
 /**
  * Page-load ripple: a single ring spreads out from the centre, bending the background grid as it
- * passes, like one drop landing in water. Plays once, then removes itself.
+ * passes, like one drop landing in water. Plays once, then removes itself; scrolling cuts it short.
  * `originX`/`originY` (px on screen) set where it starts, e.g. where the intro logo implodes;
  * without them it starts from the middle of the screen.
  */
@@ -38,21 +40,33 @@ export default function GridRipple({ originX, originY }: { originX?: number; ori
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    const step = CELL / 2;
     let w = 0;
     let h = 0;
+    let cols = 0;
+    let rows = 0;
+    let px = new Float32Array(0);
+    let py = px;
+    let lit = px;
     const resize = () => {
       w = canvas.clientWidth;
       h = canvas.clientHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.max(1, Math.sqrt(MAX_PIXELS / (w * h))));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.max(0.75, Math.sqrt(MAX_PIXELS / (w * h))));
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.ceil(w / step) + 5;
+      rows = Math.ceil(h / step) + 5;
+      px = new Float32Array(cols * rows);
+      py = new Float32Array(cols * rows);
+      lit = new Float32Array(cols * rows);
     };
     resize();
 
+    let started = 0;
     let t = 0;
-    let last = 0;
     let raf = 0;
+    let leaving = 0;
 
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
@@ -77,21 +91,16 @@ export default function GridRipple({ originX, originY }: { originX?: number; ori
       // Soft glow under the lines: one ring-shaped gradient
       const inner = Math.max(0, radius - width * REACH);
       const outer = radius + width * REACH;
-      const ring = ctx.createRadialGradient(ox, oy, inner, ox, oy, outer);
-      for (let i = 0; i <= 12; i++) {
-        const u = (inner + ((outer - inner) * i) / 12 - radius) / width;
-        ring.addColorStop(i / 12, `rgba(${COLOR},${i === 12 ? 0 : GLOW_OPACITY * Math.exp(-u * u) * fade})`);
-      }
+      // Just a peak and two faded sides: at this strength more stops can't be seen, and they need a heavier graphics program
+      const ring = ctx.createRadialGradient(ox, oy, 0, ox, oy, outer);
+      ring.addColorStop(inner / outer, `rgba(${COLOR},0)`);
+      ring.addColorStop(Math.min(1, radius / outer), `rgba(${COLOR},${GLOW_OPACITY * fade})`);
+      ring.addColorStop(1, `rgba(${COLOR},0)`);
       ctx.fillStyle = ring;
       ctx.fillRect(ox - outer, oy - outer, outer * 2, outer * 2);
 
       // Work out every grid point once: two per cell, plus a margin so bent lines still reach the edges
-      const step = CELL / 2;
-      const cols = Math.ceil(w / step) + 5;
-      const rows = Math.ceil(h / step) + 5;
-      const px = new Float32Array(cols * rows);
-      const py = new Float32Array(cols * rows);
-      const lit = new Float32Array(cols * rows);
+      lit.fill(0);
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const x = (c - 2) * step + 0.5;
@@ -126,8 +135,9 @@ export default function GridRipple({ originX, originY }: { originX?: number; ori
     };
 
     const tick = (now: number) => {
-      t += last ? Math.min((now - last) / 1000, 0.05) : 0;
-      last = now;
+      // Real time, so a slow device skips frames instead of dragging the ripple out
+      started ||= now;
+      t = (now - started) / 1000;
       if (t >= DURATION) {
         setDone(true);
         return;
@@ -136,9 +146,19 @@ export default function GridRipple({ originX, originY }: { originX?: number; ori
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
+    const onScroll = () => {
+      if (leaving) return;
+      cancelAnimationFrame(raf);
+      canvas.style.transition = `opacity ${BOW_OUT}ms linear`;
+      canvas.style.opacity = "0";
+      leaving = window.setTimeout(() => setDone(true), BOW_OUT);
+    };
     window.addEventListener("resize", resize);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("resize", resize);
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(leaving);
       cancelAnimationFrame(raf);
     };
   }, [originX, originY]);

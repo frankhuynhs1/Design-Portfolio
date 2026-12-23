@@ -11,6 +11,7 @@ import CustomCursor from "./components/CustomCursor";
 import GridSpotlight from "./components/GridSpotlight";
 import GridRipple from "./components/GridRipple";
 import Starfield from "./components/Starfield";
+import { whenGraphicsReady } from "./components/WarmUp";
 
 interface Droplet {
   id: number;
@@ -227,6 +228,57 @@ const brands: { name: string; icons: BrandIconName[]; logo: string; logoHover?: 
   { name: "Best Buy", icons: ["tv", "headphones"], logo: "/brands/bestbuy.png", logoHover: "/brands/bestbuy-hover.png", width: 70, height: 30, hoverBg: "#0046be" },
 ];
 
+/** Keeps its own hover state, so the mouse passing over a card mid-scroll doesn't redraw the whole page. */
+function Highlights() {
+  const [hoveredHighlight, setHoveredHighlight] = useState<number | null>(null);
+  return (
+    <HighlightsCarousel>
+      {recentProjects.map((project, i) => (
+        <div
+          key={i}
+          className="relative shrink-0 transition-transform duration-300 ease-out group-hover/carousel:scale-[0.96] hover:!scale-105"
+          onMouseEnter={() => setHoveredHighlight(i)}
+          onMouseLeave={() => setHoveredHighlight(null)}
+        >
+          <ProjectCard
+            title={project.title}
+            tags={project.tags}
+            imageSrc={project.imageSrc}
+            videoSrc={project.videoSrc}
+            videoScale={project.videoScale}
+            variant="highlight"
+            playing={hoveredHighlight === null ? undefined : hoveredHighlight === i}
+            footer={project.stamp && <ResultChip stamp={project.stamp} />}
+          />
+          {/* Result, faded into the card's top right corner on hover (mouse only). Phone-width cards
+              have no room beside the title, so they show a chip under the video instead. */}
+          {project.stamp && (
+            <div className="pointer-events-none absolute right-5 top-2 z-10 hidden h-[74px] items-center sm:flex">
+              <ResultStamp
+                stamp={project.stamp}
+                className={`opacity-0 transition-opacity duration-300 ease-out ${
+                  hoveredHighlight === i ? "delay-100 [@media(hover:hover)]:opacity-100" : ""
+                }`}
+              />
+            </div>
+          )}
+          {/* Scrim over the other cards while one is hovered. The short delay on fade-out stops a flash
+              when the mouse crosses the gap between cards; touch screens never show it. */}
+          <div
+            aria-hidden="true"
+            data-scrim
+            className={`pointer-events-none absolute inset-0 rounded-2xl bg-black/25 transition-opacity duration-300 ease-out ${
+              hoveredHighlight !== null && hoveredHighlight !== i
+                ? "opacity-0 [@media(hover:hover)]:opacity-100"
+                : "opacity-0 delay-100"
+            }`}
+          />
+        </div>
+      ))}
+    </HighlightsCarousel>
+  );
+}
+
 export default function Home() {
   const [phase, setPhase] = useState(-1);
   const [loadCount, setLoadCount] = useState(0);
@@ -235,7 +287,6 @@ export default function Home() {
   // Centre of the intro logo: the ripple bursts from here. Unset when the intro is skipped.
   const [rippleOrigin, setRippleOrigin] = useState<{ x: number; y: number }>();
   const [copied, setCopied] = useState(false);
-  const [hoveredHighlight, setHoveredHighlight] = useState<number | null>(null);
 
   function copyEmail() {
     navigator.clipboard.writeText("frankhuynhs@gmail.com");
@@ -316,25 +367,33 @@ export default function Home() {
       return;
     }
     setPhase(0);
-    const start = performance.now();
-    const countDuration = 350;
-    const tick = () => {
-      const elapsed = performance.now() - start;
-      const progress = Math.min(elapsed / countDuration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setLoadCount(Math.round(eased * 100));
-      if (progress < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-    // Count and spin, tremble and glow (0.3s), implode (0.4s; both in .logo-implode), then ripple from that point, then the hero
-    const tImplode = setTimeout(() => {
-      const r = logoRef.current?.getBoundingClientRect();
-      if (r) setRippleOrigin({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
-      setImploding(true);
-    }, 600);
-    // The logo moves things on itself when it has collapsed; this is for reduced motion, where it only fades
-    const tFallback = setTimeout(() => setPhase((p) => Math.max(p, 1)), 1700);
-    return () => { clearTimeout(tImplode); clearTimeout(tFallback); };
+    let tImplode = 0, tFallback = 0, gone = false;
+    // Hold on the still logo until the graphics are prepared, so the animation runs without a hitch
+    const asked = performance.now();
+    whenGraphicsReady().then(() => {
+      if (gone) return;
+      const start = performance.now();
+      // Someone who has already waited on the still logo gets a quicker count
+      const waited = start - asked > 600;
+      const countDuration = waited ? 200 : 350;
+      const tick = () => {
+        const elapsed = performance.now() - start;
+        const progress = Math.min(elapsed / countDuration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        setLoadCount(Math.round(eased * 100));
+        if (progress < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      // Count and spin, tremble and glow (0.3s), implode (0.4s; both in .logo-implode), then ripple from that point, then the hero
+      tImplode = window.setTimeout(() => {
+        const r = logoRef.current?.getBoundingClientRect();
+        if (r) setRippleOrigin({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+        setImploding(true);
+      }, waited ? 250 : 600);
+      // The logo moves things on itself when it has collapsed; this is for reduced motion, where it only fades
+      tFallback = window.setTimeout(() => setPhase((p) => Math.max(p, 1)), 1700);
+    });
+    return () => { gone = true; clearTimeout(tImplode); clearTimeout(tFallback); };
   }, []);
 
   // The logo is gone: the ripple is running, so bring the hero in behind it and clear the intro away
@@ -558,50 +617,7 @@ export default function Home() {
           </h2>
         </section>
       </main>
-      <HighlightsCarousel>
-        {recentProjects.map((project, i) => (
-          <div
-            key={i}
-            className="relative shrink-0 transition-transform duration-300 ease-out group-hover/carousel:scale-[0.96] hover:!scale-105"
-            onMouseEnter={() => setHoveredHighlight(i)}
-            onMouseLeave={() => setHoveredHighlight(null)}
-          >
-            <ProjectCard
-              title={project.title}
-              tags={project.tags}
-              imageSrc={project.imageSrc}
-              videoSrc={project.videoSrc}
-              videoScale={project.videoScale}
-              variant="highlight"
-              playing={hoveredHighlight === null ? undefined : hoveredHighlight === i}
-              footer={project.stamp && <ResultChip stamp={project.stamp} />}
-            />
-            {/* Result, faded into the card's top right corner on hover (mouse only). Phone-width cards
-                have no room beside the title, so they show a chip under the video instead. */}
-            {project.stamp && (
-              <div className="pointer-events-none absolute right-5 top-2 z-10 hidden h-[74px] items-center sm:flex">
-                <ResultStamp
-                  stamp={project.stamp}
-                  className={`opacity-0 transition-opacity duration-300 ease-out ${
-                    hoveredHighlight === i ? "delay-100 [@media(hover:hover)]:opacity-100" : ""
-                  }`}
-                />
-              </div>
-            )}
-            {/* Scrim over the other cards while one is hovered. The short delay on fade-out stops a flash
-                when the mouse crosses the gap between cards; touch screens never show it. */}
-            <div
-              aria-hidden="true"
-              data-scrim
-              className={`pointer-events-none absolute inset-0 rounded-2xl bg-black/25 transition-opacity duration-300 ease-out ${
-                hoveredHighlight !== null && hoveredHighlight !== i
-                  ? "opacity-0 [@media(hover:hover)]:opacity-100"
-                  : "opacity-0 delay-100"
-              }`}
-            />
-          </div>
-        ))}
-      </HighlightsCarousel>
+      <Highlights />
       <main className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
 
         {/* Featured Case Studies */}

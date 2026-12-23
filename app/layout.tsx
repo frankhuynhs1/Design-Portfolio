@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import WarmUp from "./components/WarmUp";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,7 +19,10 @@ export default function RootLayout({
         {/* Fetch the font right away instead of after the styles, so text doesn't change shape */}
         <link rel="preload" href="/fonts/AnthropicSans-Roman-Web.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        {children}
+        <WarmUp />
+      </body>
     </html>
   );
 }

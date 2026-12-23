@@ -13,6 +13,7 @@ import ProsCons from "../../components/ProsCons";
 import ReachMap from "../../components/ReachMap";
 import ScrollReveal from "../../components/ScrollReveal";
 import ServiceAwareness from "../../components/ServiceAwareness";
+import StoresTabPhones from "../../components/StoresTabPhones";
 import TabWireframe from "../../components/TabWireframe";
 
 const metrics = [
@@ -248,7 +249,7 @@ export default function NordstromStoresServices() {
           </h2>
 
           <div className="mt-8 overflow-hidden rounded-xl">
-            <Image src="/projects/nordstrom-stores/stores-design.png" alt="Convenience and connection design" width={1920} height={1080} className="w-full" quality={90} />
+            <StoresTabPhones />
           </div>
 
           <div className="mt-14 flex flex-col gap-10">

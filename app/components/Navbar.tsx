@@ -168,7 +168,7 @@ export default function Navbar() {
                     btn.classList.add("comet-recoil");
                   }}
                   aria-label="Summon a comet"
-                  className="liquid-glass flex h-10 w-10 items-center justify-center rounded-full text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.35)] transition-all duration-300 hover:scale-110 hover:text-teal-200 hover:drop-shadow-[0_0_10px_rgba(120,225,215,0.9)] active:scale-90"
+                  className="liquid-glass flex h-10 w-10 items-center justify-center rounded-full text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.35)] transition-all duration-300 hover:scale-110 hover:text-[#99f6e4] hover:drop-shadow-[0_0_10px_rgba(120,225,215,0.9)] active:scale-90"
                 >
                   <CometIcon />
                 </button>

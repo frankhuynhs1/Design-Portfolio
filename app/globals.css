@@ -533,3 +533,18 @@ h6 {
   -webkit-mask-image: linear-gradient(transparent, transparent);
   mask-image: linear-gradient(transparent, transparent);
 }
+
+/* Stores tab phones: the second screen scrolls to the products, then to appointments, then back up (StoresTabPhones.tsx) */
+.stores-tab-page {
+  animation: stores-tab-scroll 13s cubic-bezier(0.65, 0, 0.35, 1) infinite paused;
+}
+.stores-tab[data-playing="true"] .stores-tab-page { animation-play-state: running; }
+@keyframes stores-tab-scroll {
+  0%, 10% { transform: translateY(0); }
+  26%, 38% { transform: translateY(-29%); }
+  54%, 74% { transform: translateY(-54.1221%); }
+  94%, 100% { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stores-tab-page { animation: none; }
+}

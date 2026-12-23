@@ -16,6 +16,9 @@ interface TransparentVideoProps {
 
 /** The exact HEVC flavour the reels are saved in, so a browser can tell up front whether it can play them. */
 const HEVC = "hvc1.1.6.L150.B0";
+/** How long scrolling has to pause before a video starts, and the longest it will be put off, ms. */
+const SETTLE = 140;
+const MAX_WAIT = 700;
 
 /**
  * A looping reel. Next to each `name.mp4` live a smaller `name.hevc.mp4` and a still `name.webp` that shows
@@ -34,6 +37,8 @@ export default function TransparentVideo({
   const containerRef = useRef<HTMLDivElement>(null);
   const playingRef = useRef(playing);
   const [nearViewport, setNearViewport] = useState(false);
+  // Starting a video player is heavy, so the still image holds its place until scrolling pauses
+  const [ready, setReady] = useState(false);
   // Some devices say they can play the smaller file and then can't; those switch to the regular one
   const [smallFailed, setSmallFailed] = useState(false);
 
@@ -48,10 +53,32 @@ export default function TransparentVideo({
           lazyObserver.disconnect();
         }
       },
-      { rootMargin: "200px" }
+      { rootMargin: "800px" }
     );
     lazyObserver.observe(container);
-    return () => lazyObserver.disconnect();
+
+    let timer = 0;
+    let since = 0;
+    const settle = () => {
+      const now = performance.now();
+      since ||= now;
+      clearTimeout(timer);
+      // Never longer than MAX_WAIT, so someone scrolling slowly and steadily still gets their video
+      timer = window.setTimeout(() => { stop(); startObserver.disconnect(); setReady(true); }, Math.max(0, Math.min(SETTLE, since + MAX_WAIT - now)));
+    };
+    const stop = () => {
+      clearTimeout(timer);
+      since = 0;
+      window.removeEventListener("scroll", settle);
+    };
+    const startObserver = new IntersectionObserver(([entry]) => {
+      stop();
+      if (!entry.isIntersecting) return;
+      window.addEventListener("scroll", settle, { passive: true });
+      settle();
+    });
+    startObserver.observe(container);
+    return () => { lazyObserver.disconnect(); startObserver.disconnect(); stop(); };
   }, []);
 
   // Play only while on screen and not held by another card. Everything here reacts to a change; nothing runs per frame.
@@ -59,7 +86,7 @@ export default function TransparentVideo({
   useEffect(() => {
     const video = videoRef.current;
     const container = containerRef.current;
-    if (!nearViewport || !video || !container) return;
+    if (!ready || !video || !container) return;
 
     let visible = false;
     const sync = () => {
@@ -84,27 +111,28 @@ export default function TransparentVideo({
       document.removeEventListener("touchend", sync);
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [nearViewport, smallFailed]);
+  }, [ready, smallFailed]);
 
   useEffect(() => {
     playingRef.current = playing;
     syncRef.current();
   }, [playing]);
 
+  const poster = src.replace(/\.mp4$/, ".webp");
   const bg = canvasBg || `rgb(${bgColor[0]},${bgColor[1]},${bgColor[2]})`;
 
   return (
     <div
       ref={containerRef}
       className={className}
-      style={{ ...style, background: bg }}
+      style={{ ...style, background: nearViewport ? `${bg} url(${poster}) center / cover no-repeat` : bg }}
     >
-      {nearViewport && (
+      {ready && (
         <video
           key={smallFailed ? "regular" : "small"}
           ref={videoRef}
           onError={(e) => { if (e.currentTarget.error) setSmallFailed(true); }}
-          poster={src.replace(/\.mp4$/, ".webp")}
+          poster={poster}
           autoPlay
           loop
           muted
