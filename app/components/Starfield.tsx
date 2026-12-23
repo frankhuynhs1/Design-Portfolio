@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { COMET_EVENT } from "./comet";
+import { isBatteryMode, onBatteryMode } from "./batteryMode";
 
 /** One star per this many square px of screen (lower = more stars). */
 const DENSITY = 5500;
@@ -381,7 +382,7 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
       if (reduceMotion) return;
 
       // Ambient shooting stars: long, thin streaks that cross a good part of the page
-      if (!subtle) nextShot -= dt;
+      if (!subtle && !isBatteryMode()) nextShot -= dt;
       if (nextShot <= 0) {
         nextShot = SHOOTING_EVERY * rand(0.5, 1.5);
         const angle = (rand(145, 170) * Math.PI) / 180; // down and to the left
@@ -668,7 +669,7 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
     const tick = (now: number) => {
       // Only the ambient stars are showing: draw less often, and not at all mid-scroll
       const calm = !comets.length && !sparks.length && !shooters.length && !implosions.length && !dust.length && !sling?.aiming;
-      if (calm && last) {
+      if (calm && last && !isBatteryMode()) {
         const scrolling = now - scrolledAt < SCROLL_REST_MS;
         if (scrolling) last = now;
         if (scrolling || now - last < CALM_FRAME_MS) {
@@ -680,8 +681,9 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
       last = now;
       t += dt;
       draw(dt);
-      // With reduced motion, rest once nothing is moving
-      raf = reduceMotion && !comets.length && !sparks.length ? 0 : requestAnimationFrame(tick);
+      // With reduced motion or on battery, rest once nothing is moving
+      const rest = reduceMotion ? !comets.length && !sparks.length : calm && isBatteryMode();
+      raf = rest ? 0 : requestAnimationFrame(tick);
     };
     const start = () => {
       last = 0;
@@ -695,10 +697,16 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
       last = 0; // resizing wipes the canvas, so redraw on the very next frame
       if (!raf) start();
     };
+    // Resting stars start moving again for a comet, or when the charger goes back in
+    const wake = () => { if (!raf) start(); };
+    const wakeForSling = () => { if (sling?.aiming) wake(); };
+    const stopListening = onBatteryMode(wake);
     const onScroll = () => { scrolledAt = performance.now(); };
     window.addEventListener("resize", onResize);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener(COMET_EVENT, fireFromButton);
+    window.addEventListener(COMET_EVENT, wake);
+    window.addEventListener("pointermove", wakeForSling);
     window.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
@@ -709,6 +717,9 @@ export default function Starfield({ visible = true, subtle = false }: { visible?
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener(COMET_EVENT, fireFromButton);
+      window.removeEventListener(COMET_EVENT, wake);
+      window.removeEventListener("pointermove", wakeForSling);
+      stopListening();
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);

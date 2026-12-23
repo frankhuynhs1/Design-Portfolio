@@ -548,3 +548,14 @@ h6 {
 @media (prefers-reduced-motion: reduce) {
   .stores-tab-page { animation: none; }
 }
+
+/* Battery mode (batteryMode.ts): glass becomes a plain tint, which on this dark page looks nearly the same.
+   Blurring what's behind it has to be redone whenever anything there moves */
+html[data-battery-mode] *,
+html[data-battery-mode] *::before {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-battery-mode] .liquid-glass { background-color: rgba(26, 28, 34, 0.82); }
+html[data-battery-mode] :is(a, button).liquid-glass:hover,
+html[data-battery-mode] .group\/card:hover .liquid-glass { background-color: rgba(58, 61, 71, 0.88); }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { addReel, chooseReel, reelMayPlay } from "./batteryMode";
 
 interface TransparentVideoProps {
   src: string;
@@ -89,14 +90,16 @@ export default function TransparentVideo({
     if (!ready || !video || !container) return;
 
     let visible = false;
+    const reel = { el: container, wants: () => visible && playingRef.current !== false, sync: () => sync() };
     const sync = () => {
-      if (visible && playingRef.current !== false) {
+      if (reel.wants() && reelMayPlay(reel)) {
         if (video.paused) video.play().catch(() => {});
       } else if (!video.paused) video.pause();
     };
-    syncRef.current = sync;
+    syncRef.current = () => { chooseReel(); sync(); };
+    const removeReel = addReel(reel);
 
-    const visObserver = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
+    const visObserver = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; chooseReel(); sync(); });
     visObserver.observe(container);
     // `autoPlay` can start it after we've decided it should wait
     video.addEventListener("playing", sync);
@@ -106,6 +109,7 @@ export default function TransparentVideo({
 
     return () => {
       syncRef.current = () => {};
+      removeReel();
       visObserver.disconnect();
       video.removeEventListener("playing", sync);
       document.removeEventListener("touchend", sync);
