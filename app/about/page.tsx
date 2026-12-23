@@ -50,7 +50,7 @@ export default function About() {
   }
 
   return (
-    <div className="relative min-h-screen bg-[#0a0a0a] font-sans text-zinc-100">
+    <div className="relative min-h-screen overflow-x-clip bg-[#0a0a0a] font-sans text-zinc-100">
       <CustomCursor />
       <Starfield subtle />
       <GridSpotlight />
@@ -128,9 +128,10 @@ export default function About() {
 
             <div className="shrink-0 pt-12 mx-auto w-full max-w-[360px] sm:pt-16 sm:max-w-[240px] md:max-w-[310px] md:pt-20 lg:max-w-[430px]">
               <div className="group relative">
-                {/* Soft sky-and-grass glow picked up from the photo */}
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[3rem] sm:-inset-6 bg-[linear-gradient(170deg,#8fb4e8_10%,#c9b8f0_45%,#a9b45f_90%)] opacity-20 blur-3xl transition-opacity duration-500 group-hover:opacity-35" />
-                <div className="liquid-glass relative rotate-3 rounded-3xl p-3.5 pb-16 transition-transform duration-500 ease-out motion-safe:group-hover:-translate-y-1.5 motion-safe:group-hover:rotate-1 sm:p-4 sm:pb-20">
+                {/* Soft sky-and-grass glow picked up from the photo. A ready-made image: Safari cuts pieces off a live blur this
+                    big and redraws it on hover, so it flashed */}
+                <div aria-hidden="true" className="pointer-events-none absolute -inset-[170px] bg-[url(/photo-glow.webp)] bg-[length:100%_100%] opacity-20 transition-opacity duration-500 will-change-[opacity] group-hover:opacity-35 sm:-inset-[194px]" />
+                <div className="liquid-glass relative rotate-3 rounded-3xl p-3.5 pb-16 will-change-transform transition-transform duration-500 ease-out motion-safe:group-hover:-translate-y-1.5 motion-safe:group-hover:rotate-1 sm:p-4 sm:pb-20">
                   <div className="overflow-hidden rounded-xl">
                     <Image
                       src="/franklin.png"

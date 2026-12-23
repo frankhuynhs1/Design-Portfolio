@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { isSafari } from "./isSafari";
 
 export default function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -10,6 +11,8 @@ export default function CustomCursor() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.matchMedia("(pointer: coarse)").matches) return;
+    // Safari gets the same ring as a real system pointer (globals.css), which never trails behind the hand
+    if (isSafari()) return;
 
     function onMove(e: MouseEvent) {
       if (!visible) setVisible(true);
@@ -41,7 +44,7 @@ export default function CustomCursor() {
   return (
     <div
       ref={cursorRef}
-      className="pointer-events-none fixed left-0 top-0 z-[9999] will-change-transform -translate-x-1/2 -translate-y-1/2 transition-[width,height,opacity,border-color,background] duration-200"
+      className="custom-cursor pointer-events-none fixed left-0 top-0 z-[9999] will-change-transform -translate-x-1/2 -translate-y-1/2 transition-[width,height,opacity,border-color,background] duration-200"
       style={{
         width: hovering ? 44 : 28,
         height: hovering ? 44 : 28,

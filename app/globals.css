@@ -312,6 +312,22 @@ h6 {
   0%, 100% { transform: rotate(0deg); }
   50% { transform: rotate(12deg); }
 }
+/* Safari draws the page a beat behind the hand, so a ring drawn by the page (CustomCursor.tsx) trails the mouse.
+   There the ring is a real system pointer instead, which the computer moves itself. Only Safari knows this font */
+@supports (font: -apple-system-body) {
+  .custom-cursor { display: none; }
+  @media (hover: hover) {
+    *, *::before, *::after {
+      cursor: -webkit-image-set(url("/cursors/ring.png") 1x, url("/cursors/ring@2x.png") 2x) 24 24, auto !important;
+    }
+    :where(a, button, [role="button"], input, textarea, select, [data-cursor-hover]),
+    :where(a, button, [role="button"], input, textarea, select, [data-cursor-hover]) *,
+    :where(a, button, [role="button"], [data-cursor-hover])::before {
+      cursor: -webkit-image-set(url("/cursors/ring-large.png") 1x, url("/cursors/ring-large@2x.png") 2x) 32 32, pointer !important;
+    }
+  }
+}
+
 /* Mall page cursor override */
 .mall-cursor, .mall-cursor *, .mall-cursor *::before, .mall-cursor *::after {
   cursor: auto !important;

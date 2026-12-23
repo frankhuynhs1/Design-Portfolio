@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { isSafari } from "./isSafari";
 
 /**
  * The first time a computer meets a visual effect (glass, glows, masks, video…) its graphics chip has to
@@ -90,6 +91,8 @@ export default function WarmUp() {
   const on = show.base || show.cases;
 
   useEffect(() => {
+    // Safari comes with its effects ready, so waiting would only hold up the page
+    if (isSafari()) { markReady(); return; }
     const base = !sessionStorage.getItem(DONE_KEY);
     const cases = inCases && !sessionStorage.getItem(CASES_KEY);
     if (!base) markReady();
@@ -146,9 +149,8 @@ export default function WarmUp() {
       </div>
     )}
     {show.base && <>
-    {/* The tilted glass photo card on the About page, and the glow behind it. Full size: big shadows are drawn differently from small ones */}
+    {/* The tilted glass photo card on the About page. Full size: big shadows are drawn differently from small ones */}
     <div aria-hidden="true" className="pointer-events-none fixed left-8 top-8 z-[300] h-[600px] w-[430px] max-w-[70vw]" style={{ opacity: 0.01 }}>
-      <div className="absolute -inset-6 rounded-[3rem] bg-[linear-gradient(170deg,#8fb4e8_10%,#c9b8f0_45%,#a9b45f_90%)] opacity-20 blur-3xl" />
       <div className="liquid-glass relative h-full w-full rotate-3 rounded-3xl"><div className="h-6 w-10 overflow-hidden rounded-xl bg-white/20" /></div>
     </div>
     <div aria-hidden="true" className="warm-up pointer-events-none fixed bottom-0 left-0 z-[300] h-40 w-80 overflow-hidden" style={{ opacity: 0.01, contain: "strict" }}>
