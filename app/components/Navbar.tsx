@@ -167,7 +167,7 @@ export default function Navbar() {
                     void btn.offsetWidth;
                     btn.classList.add("comet-recoil");
                   }}
-                  aria-label="Summon a comet"
+                  aria-label="Summon a shooting star"
                   className="liquid-glass flex h-10 w-10 items-center justify-center rounded-full text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.35)] transition-all duration-300 hover:scale-110 hover:text-[#99f6e4] hover:drop-shadow-[0_0_10px_rgba(120,225,215,0.9)] active:scale-90"
                 >
                   <CometIcon />
@@ -176,7 +176,7 @@ export default function Navbar() {
                   aria-hidden="true"
                   className="pointer-events-none absolute right-0 top-full mt-3 -translate-y-1 whitespace-nowrap rounded-full bg-zinc-800/80 px-3 py-1 text-xs font-medium text-zinc-300 opacity-0 backdrop-blur-sm transition-all duration-200 group-hover/comet:translate-y-0 group-hover/comet:opacity-100"
                 >
-                  Summon a comet or drag the sky
+                  Summon a shooting star or drag the sky
                 </span>
               </div>
             )}

@@ -1,12 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { watchCursorTone } from "./cursorTone";
 import { isSafari } from "./isSafari";
 
 export default function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
   const [hovering, setHovering] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [onLight, setOnLight] = useState(false);
+
+  // Over anything light the ring turns dark, so it never washes out
+  useEffect(() => {
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+    const root = document.documentElement;
+    if (!isSafari()) return watchCursorTone(setOnLight);
+    // Loaded up front, or Safari would flash an arrow the first time it swaps
+    const rings = ["ring-dark", "ring-dark@2x", "ring-large-dark", "ring-large-dark@2x"].map((name) => Object.assign(new Image(), { src: `/cursors/${name}.png` }));
+    const stop = watchCursorTone((light) => root.classList.toggle("cursor-on-light", light));
+    return () => { stop(); rings.length = 0; root.classList.remove("cursor-on-light"); };
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -50,15 +63,19 @@ export default function CustomCursor() {
         height: hovering ? 44 : 28,
         opacity: visible ? 1 : 0,
         borderRadius: "50%",
-        border: hovering
+        border: onLight
+          ? `1.5px solid rgba(0,0,0,${hovering ? 0.6 : 0.5})`
+          : hovering
           ? "1.5px solid rgba(255,255,255,0.35)"
           : "1.5px solid rgba(255,255,255,0.25)",
         background: hovering
           ? "transparent"
-          : "rgba(255,255,255,0.06)",
+          : onLight ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.06)",
         backdropFilter: hovering ? "none" : "blur(6px)",
         WebkitBackdropFilter: hovering ? "none" : "blur(6px)",
-        boxShadow: hovering
+        boxShadow: onLight
+          ? "0 0 8px 0 rgba(0,0,0,0.08)"
+          : hovering
           ? "0 0 10px 0 rgba(255,255,255,0.1)"
           : "inset 0 1px 2px 0 rgba(255,255,255,0.12), 0 0 8px 0 rgba(255,255,255,0.05)",
       }}

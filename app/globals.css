@@ -325,6 +325,15 @@ h6 {
     :where(a, button, [role="button"], [data-cursor-hover])::before {
       cursor: -webkit-image-set(url("/cursors/ring-large.png") 1x, url("/cursors/ring-large@2x.png") 2x) 32 32, pointer !important;
     }
+    /* Dark rings, for when the mouse is over something light (cursorTone.ts) */
+    .cursor-on-light, .cursor-on-light *, .cursor-on-light *::before, .cursor-on-light *::after {
+      cursor: -webkit-image-set(url("/cursors/ring-dark.png") 1x, url("/cursors/ring-dark@2x.png") 2x) 24 24, auto !important;
+    }
+    .cursor-on-light :is(a, button, [role="button"], input, textarea, select, [data-cursor-hover]),
+    .cursor-on-light :is(a, button, [role="button"], input, textarea, select, [data-cursor-hover]) *,
+    .cursor-on-light :is(a, button, [role="button"], [data-cursor-hover])::before {
+      cursor: -webkit-image-set(url("/cursors/ring-large-dark.png") 1x, url("/cursors/ring-large-dark@2x.png") 2x) 32 32, pointer !important;
+    }
   }
 }
 
